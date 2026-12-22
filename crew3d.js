@@ -82,7 +82,32 @@ const UP = s => [V(s * .5, -.12, .1), V(s * .5, .66, .34)], HOLD = s => [V(s * .
 const POSES = { laptop: [FRONT, FRONT], controller: [FRONT, FRONT], wave: [DOWN, UP], flag: [DOWN, HOLD], mug: [DOWN, HOLD], rocket: [DOWN, HOLD] };
 
 const fine = ball, coarse = new T.SphereGeometry(1, 20, 14);
-function astronaut({ trim = '#ff5a1f', pose = 'wave', photo = '', lo = 0 }) {
+/* a real face behind the glass: the portrait is wrapped over a head-shaped relief, so it turns with the body.
+   HEADS (faces.js) says where each head sits in its photo: [centre x, eye line, size] as shares of the photo width */
+const openGeo = new T.SphereGeometry(1, 64, 40, 0, Math.PI * 2, .9, Math.PI - .9).rotateX(Math.PI / 2), domeGeo = new T.SphereGeometry(1, 48, 20, 0, Math.PI * 2, 0, .9).rotateX(Math.PI / 2);
+const headGeo = new T.PlaneGeometry(1.44, 1.764, 56, 68); { const P = headGeo.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), b = 1 - (x / .6) ** 2 - ((y - .02) / .98) ** 2; P.setZ(i, .52 * Math.sqrt(Math.max(0, b)) + .06 * Math.exp(-((x / .1) ** 2) - ((y + .1) / .16) ** 2)); } headGeo.computeVertexNormals(); }
+const shutGlass = mat('#6a5650', .06, 1, { clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.7 }), rimGlass = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'varying float r; void main(){ r = length(position.xy) / .784; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying float r; void main(){ gl_FragColor = vec4(1., .72, .5, pow(clamp(r, 0., 1.), 5.) * .42); }' });
+let waiting = 0;
+const faceIn = (h, i, shell, tr, grey) => {
+  const inner = mat('#2a1a16', .85); inner.side = T.BackSide; add(h, openGeo, shell, 0, 0, 0, 1, .95, .96); add(h, openGeo, inner, 0, 0, 0, .965, .915, .925).castShadow = false;
+  add(h, new T.TorusGeometry(.785, .085, 18, 72), tr, 0, 0, .6, 1, .95, 1); add(h, new T.TorusGeometry(.5, .15, 14, 48), grey, 0, -.78, .06, 1, .9, 1).rotation.x = Math.PI / 2;
+  const cv = document.createElement('canvas'); cv.width = 800; cv.height = 980; const g = cv.getContext('2d'), map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
+  const f = new T.Mesh(headGeo, new T.MeshBasicMaterial({ map, transparent: true, alphaTest: .04, toneMapped: false, color: '#f6ece6' })); f.position.set(0, .06, -.02); f.scale.set(1.09, 1.06, 1.05); h.add(f);
+  const im = new Image(), [hx, hy, hw] = window.HEADS[i]; waiting++;
+  im.onload = () => {
+    const w = 840 / hw; g.drawImage(im, 400 - hx * w, 500 - hy * w, w, w * im.height / im.width);
+    /* keep the head and jaw, drop the collar and jacket */
+    g.globalCompositeOperation = 'destination-in'; g.filter = 'blur(5px)'; g.beginPath(); g.moveTo(-50, -50); g.lineTo(850, -50); g.lineTo(850, 560); g.bezierCurveTo(720, 600, 700, 700, 610, 800); g.bezierCurveTo(540, 900, 470, 925, 400, 925); g.bezierCurveTo(330, 925, 260, 900, 190, 800); g.bezierCurveTo(100, 700, 80, 600, -50, 560); g.fill(); g.filter = 'none';
+    map.needsUpdate = true; if (!--waiting) setTimeout(() => still(), 0);
+  };
+  im.src = window.FACES[i];
+  /* the visor only adds light: a glow round its edge plus two soft streaks */
+  const dome = add(h, domeGeo, rimGlass, 0, 0, 0, 1, .95, .96), streaks = []; dome.castShadow = dome.receiveShadow = false; dome.renderOrder = 3;
+  for (const [a, w, o] of [[5.4, .34, .3], [5.86, .1, .2]]) { const m = new T.Mesh(new T.SphereGeometry(1.004, 24, 12, a, w, .5, .24).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: o, depthWrite: false, toneMapped: false })); m.scale.set(1, .95, .96); m.renderOrder = 4; h.add(m); streaks.push(m); }
+  /* closed mirror visor, for the helmets that lift off the team poster */
+  h.userData.shut = on => { f.visible = !on; dome.material = on ? shutGlass : rimGlass; streaks.forEach(m => { m.visible = !on; }); };
+};
+function astronaut({ trim = '#ff5a1f', pose = 'wave', photo = '', lo = 0, face = -1 }) {
   const ball = lo ? coarse : fine;
   const g = new T.Group(), suit = mat('#f3efec', .62), shell = mat('#ffffff', .28, 0, { clearcoat: 1, clearcoatRoughness: .12 }), tr = mat(trim, .42), grey = mat('#3a3432', .6);
   /* torso, belt, pack */
@@ -95,12 +120,14 @@ function astronaut({ trim = '#ff5a1f', pose = 'wave', photo = '', lo = 0 }) {
   for (const s of [-1, 1]) { limb(g, V(s * .36, -1.12, 0), V(s * .46, -1.75, .3), .33, suit); limb(g, V(s * .46, -1.75, .3), V(s * .5, -2.35, .02), .29, suit); add(g, ball, tr, s * .47, -1.76, .42, .24, .26, .2); add(g, ball, grey, s * .51, -2.68, .14, .33, .25, .46); }
   /* helmet */
   const h = new T.Group(); h.position.y = 1.3; g.add(h);
+  if (face >= 0 && (window.FACES || [])[face] && (window.HEADS || [])[face]) faceIn(h, face, shell, tr, grey); else {
   add(h, ball, shell, 0, 0, 0, 1, .95, .96);
   add(h, ball, tr, 0, -.03, .3, .85, .7, .75);
   const vg = ball.clone(), P = vg.attributes.position, U = vg.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) * .5 + .5, P.getY(i) * .5 + .5);
   const glass = mat('#6a5650', .06, 1, { clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.7 });
   add(h, vg, glass, 0, -.03, .38, .77, .62, .74).castShadow = false;
   if (photo) new T.TextureLoader().load(photo, t => { t.colorSpace = T.SRGBColorSpace; glass.map = t; glass.color.set('#fff'); glass.metalness = 0; glass.roughness = .5; glass.envMapIntensity = .5; glass.needsUpdate = true; });
+  }
   for (const s of [-1, 1]) { add(h, new T.CylinderGeometry(.27, .3, .2, 40), tr, s * .98, -.02, 0).rotation.z = Math.PI / 2; add(h, new T.CylinderGeometry(.15, .15, .24, 32), white, s * 1, -.02, 0).rotation.z = Math.PI / 2; }
   add(h, new T.CylinderGeometry(.025, .025, .5, 10), grey, .98, .42, 0); add(h, ball, orange, .98, .7, 0, .075);
   /* arms */
@@ -340,7 +367,7 @@ const rc = document.getElementById('ring3d'), run = document.getElementById('run
 Object.assign(C.s.children.find(l => l.castShadow).shadow.camera, { left: -7, right: 7, top: 5, bottom: -5, far: 26 });
 const ccam = new T.PerspectiveCamera(26, 1, .1, 60), pcam = new T.PerspectiveCamera(24, 16 / 9, .1, 60);
 pcam.position.set(0, .9, 17.8); pcam.lookAt(0, -.05, 0);
-const people = CREW.map(c => { const a = astronaut(c); C.s.add(a.g); return a; }), dust = new T.Group(); C.s.add(dust); const dustMove = debris(dust, 70, [17, 10, 12]);
+const people = CREW.map((c, i) => { const a = astronaut({ ...c, face: i }); C.s.add(a.g); return a; }), dust = new T.Group(); C.s.add(dust); const dustMove = debris(dust, 70, [17, 10, 12]);
 const hoop = new T.Mesh(new T.TorusGeometry(R, .035, 12, 160), new T.MeshBasicMaterial({ color: '#fff' })); hoop.rotation.x = Math.PI / 2; hoop.position.y = -2.98; C.s.add(hoop);
 const bigs = [...document.querySelectorAll('#bigs b')], whos = [...document.querySelectorAll('#who article')], tabs = [...document.querySelectorAll('#tabs button')];
 const bgs = CREW.map(c => new T.Color(c.bg)), mix = new T.Color();
@@ -393,7 +420,7 @@ const drawAsk = t => { if (!W) return; fitTo(ac3); const a = people[4], since = 
   const dist = 2.85 / Math.tan(13 * Math.PI / 180) / Math.min(1, scam.aspect * 1.1); scam.position.set(0, .5, dist); scam.lookAt(0, -.24, 0); copyTo(ac3, ax, scam); k.visible = false; a.arms[0].rotation.z = 0; };
 /* helmets for the team poster, plus the members who keep theirs on until their portraits arrive */
 const fcs = [...document.querySelectorAll('.five3d')], lids = [...document.querySelectorAll('.helm')]; fcs.forEach(c => io.observe(c));
-const drawLids = () => { if (!W) return; lids.forEach((c, i) => { const a = people[i], was = a.g.children.map(m => m.visible); solo(i); a.g.position.set(0, 0, 0); a.g.rotation.set(0, 0, 0); a.h.rotation.set(0, 0, 0); a.g.children.forEach(m => { m.visible = m === a.h; }); fitTo(c); scam.position.set(0, 1.45, 1.5 / Math.tan(13 * Math.PI / 180) + .5); scam.lookAt(0, 1.33, 0); copyTo(c, c.getContext('2d'), scam); a.g.children.forEach((m, k) => { m.visible = was[k]; }); }); };
+const drawLids = () => { if (!W) return; lids.forEach((c, i) => { const a = people[i], was = a.g.children.map(m => m.visible); solo(i); a.h.userData.shut?.(true); a.g.position.set(0, 0, 0); a.g.rotation.set(0, 0, 0); a.h.rotation.set(0, 0, 0); a.g.children.forEach(m => { m.visible = m === a.h; }); fitTo(c); scam.position.set(0, 1.45, 1.5 / Math.tan(13 * Math.PI / 180) + .5); scam.lookAt(0, 1.33, 0); copyTo(c, c.getContext('2d'), scam); a.h.userData.shut?.(false); a.g.children.forEach((m, k) => { m.visible = was[k]; }); }); };
 const drawFive = (t, fc) => { if (!W) return; if (!fc) return fcs.forEach(c => drawFive(t, c)); fitTo(fc); const i = +fc.dataset.i, a = people[i]; solo(i); a.g.position.set(0, Math.sin(t * 1.1 + i) * .03, 0); a.g.rotation.set(0, -.16, 0); idle(a, t + i, i); scam.position.set(0, .7, 2 / Math.tan(13 * Math.PI / 180)); scam.lookAt(0, .38, 0); copyTo(fc, fc.getContext('2d'), scam); };
 /* which astronaut is under the pointer */
 const tag = document.getElementById('tag'), spot = V(0, 0, 0);
