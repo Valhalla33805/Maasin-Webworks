@@ -223,13 +223,14 @@ $('#tabs').innerHTML = CREW.map((c, i) => `<button type="button" aria-label="${c
 /* ---------- helmets off: the real crew, revealed as you scroll ---------- */
 {
   /* x and lift in columns, size, layer; then the same for phones */
-  const spots = [[-.93, .74, .8, 1, -.56, 1.36, .78], [-1.85, 0, 1, 3, -1.08, 0, 1], [.93, .4, 1, 2, .56, 1.0, 1], [0, 0, 1.03, 4, 0, 0, 1.03], [1.85, 0, 1, 3, .98, 0, .94]];
+  const spots = [[0, .5, .92, 3, 0, .16, .92], [-1.85, 0, 1, 4, -1.08, 0, 1], [.93, .13, 1, 2, .56, 1.0, 1], [-.93, -.32, 1.03, 1, -.56, .5, 1.03], [1.85, 0, 1, 4, .98, 0, .94]], behind = [2, 3];
+  const top = (i, y, s) => (y + s * 2.05 / [.885, .8876, .8863, .766, .887][i]).toFixed(3); /* where each head ends, in columns */
   const figs = $('#figs'), cast = $('#cast'), pin = $('#cpin');
   figs.innerHTML = CREW.map((c, i) => { const s = spots[i], h = (window.HEADS || [])[i];
-    return `<button type="button" class="fig${s[1] ? ' back' : ''}" data-i="${i}" aria-label="${c.name}, ${c.role}. Open profile" style="--c:${c.bg};--x1:${s[0]};--y1:${s[1]};--s1:${s[2]};--x2:${s[4]};--y2:${s[5]};--s2:${s[6]};z-index:${s[3]}"><span class="rise"><span class="bod">${h ? `<img src="${FACES[i]}" alt=""><canvas class="helm" style="--hx:${h[0]};--hy:${h[1]};--hh:${h[2]}"></canvas>` : '<canvas id="five3d"></canvas>'}</span></span></button>`; }).join('');
-  $('#nms').innerHTML = CREW.map((c, i) => `<span class="nm${spots[i][1] ? ' back' : ''}" style="--x1:${spots[i][0]};--x2:${spots[i][4]};--y2:${spots[i][5]};--s2:${spots[i][6]}"><b>${c.big}</b><small>${c.role}</small></span>`).join('');
+    return `<button type="button" class="fig${behind.includes(i) ? ' back' : i ? '' : ' mid'}" data-i="${i}" aria-label="${c.name}, ${c.role}. Open profile" style="--c:${c.bg};--x1:${s[0]};--y1:${s[1]};--s1:${s[2]};--t1:${top(i, s[1], s[2])};--t2:${top(i, s[5], s[6])};--x2:${s[4]};--y2:${s[5]};--s2:${s[6]};z-index:${s[3]}"><span class="rise"><span class="bod">${h ? `<img src="${FACES[i]}" alt=""><canvas class="helm" style="--hx:${h[0]};--hy:${h[1]};--hh:${h[2]}"></canvas>` : '<canvas id="five3d"></canvas>'}</span></span></button>`; }).join('');
+  $('#nms').innerHTML = CREW.map((c, i) => `<span class="nm${behind.includes(i) ? ' back' : ''}" style="--x1:${spots[i][0]};--x2:${spots[i][4]};--y2:${spots[i][5]};--t2:${top(i, spots[i][5], spots[i][6])}"><b>${c.big}</b><small>${c.role}</small></span>`).join('');
   const names = [...$('#nms').children]; figs.addEventListener('pointerover', e => { const b = e.target.closest('.fig'); names.forEach((n, i) => n.classList.toggle('hot', !!b && +b.dataset.i === i)); }); figs.addEventListener('pointerleave', () => names.forEach(n => n.classList.remove('hot')));
-  const all = [...figs.children], helms = all.map(f => f.querySelector('.helm')), rises = all.map(f => f.querySelector('.rise')), order = [1, 0, 3, 2, 4], sun = $('.csun');
+  const all = [...figs.children], helms = all.map(f => f.querySelector('.helm')), rises = all.map(f => f.querySelector('.rise')), order = [1, 3, 0, 2, 4], sun = $('.csun');
   const cut = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
   figs.addEventListener('click', e => { const b = e.target.closest('.fig'); if (b) openMate(+b.dataset.i, e.clientX || undefined, e.clientY || undefined); });
   if (reduce) { pin.classList.add('off'); names.forEach(f => f.classList.add('bare')); cast.classList.add('still'); }
