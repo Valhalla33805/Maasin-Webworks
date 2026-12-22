@@ -1,0 +1,437 @@
+/* ------------------------------------------------------------------
+   THE CREW. Edit names and roles here.
+   The portraits live in faces.js, in the same order as this list.
+
+   PERSONAL PROJECTS show when someone clicks the member. Add as many as
+   you like to projects: [...], each one written like this:
+   { t: 'Project name', k: 'What it is', p: 'One or two sentences.',
+     img: 'images/project.jpg', url: 'https://...', link: 'Visit the site' }
+   (img, url and link are optional. A plain 'Thronefall' reuses THE WORK below.)
+------------------------------------------------------------------- */
+window.CREW = [
+  { name: 'John Andre S. Salubre', big: 'John Andre', role: 'Full-stack developer', photo: '', projects: [], pose: 'laptop', bg: '#ff5a1f', fg: '#ffffff', ring: '#ffffff', trim: '#0b0a0a' },
+  { name: 'Aleph Jeush Nierras', big: 'Aleph', role: 'Full-stack developer', photo: '', projects: [], pose: 'wave', bg: '#ffa06a', fg: '#ffffff', ring: '#ffffff', trim: '#ff5a1f' },
+  { name: 'Joseph Tan', big: 'Joseph', role: 'Full-stack developer', photo: '', projects: [], pose: 'flag', bg: '#d42c00', fg: '#ffffff', ring: '#ffffff', trim: '#ffb08a' },
+  { name: 'Aljomar Gonzales', big: 'Aljomar', role: 'Developer, creator of Thronefall', photo: '', projects: ['Thronefall'], pose: 'controller', bg: '#ffb534', fg: '#ffffff', ring: '#ffffff', trim: '#c93400' },
+  { name: 'Fifth crew member', big: 'Number 5', role: 'Name coming soon', photo: '', projects: [], pose: 'mug', bg: '#8d6f66', fg: '#ffffff', ring: '#ffffff', trim: '#ff5a1f' },
+];
+
+/* THE WORK. Screens live in shots.js; glow is the light each screen throws on the water. */
+window.WORKS = [
+  { t: 'Thronefall', k: 'Roblox game, live now', p: 'Two empires, one throne. Rally your army, storm the walls and defend your gates in a 10 versus 10 siege. Developed by Aljomar Gonzales.', shot: 'thronefall', ratio: 652 / 1280, glow: '#ff9a2e', url: 'https://www.facebook.com/reel/1933457557640124/', link: 'Watch the trailer' },
+  { t: 'Evershine Booking', k: 'Ferry booking, Padre Burgos to Limasawa', p: 'Search a trip, reserve a seat, and manage it later with a reference code. No account and no call to the office.', shot: 'evershine', ratio: .5625, glow: '#18a0ff', url: 'https://maasin-webworks.vercel.app/work/evershine-booking/', link: 'Read the case study' },
+  { t: 'TubigTrack', k: 'Water billing for a community water service', p: 'Read the meters, bill every household in one pass, and see who has paid on a map of the whole barangay.', shot: 'tubigtrack', ratio: .5625, glow: '#12c2b4', url: 'https://maasin-webworks.vercel.app/work/tubigtrack/', link: 'Read the case study' },
+  { t: 'TCM Parking', k: 'Smart parking for The College of Maasin', p: 'Students check in with a QR code and guards see all 23 slots live. A camera that detects which slot a vehicle took is in calibration.', shot: 'parking', ratio: .5625, glow: '#1fd17a', url: 'https://maasin-webworks.vercel.app/work/tcm-parking/', link: 'Read the case study' },
+  { t: 'MLBB Tournament', k: 'Mobile Legends tournaments, sign-up to final', p: 'Brackets that build themselves, scores that move teams on, and stats for all 133 heroes and every player.', shot: 'mlbb', ratio: .5625, glow: '#9a2bff', url: 'https://maasin-webworks.vercel.app/work/mlbb-tournament/', link: 'Read the case study' },
+];
+
+{
+const $ = s => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduce) document.documentElement.classList.add('flat');
+const SITE = 'https://maasin-webworks.vercel.app/work/';
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+
+/* ---------- navigation ---------- */
+const nav = $('#nav'), menu = $('#menu');
+const setMenu = on => { nav.classList.toggle('on', on); menu.setAttribute('aria-expanded', on); menu.textContent = on ? 'Close' : 'Menu'; };
+menu.addEventListener('click', () => setMenu(!nav.classList.contains('on')));
+nav.addEventListener('click', e => e.target.closest('a') && setMenu(false));
+
+/* ---------- headline: each word rises out of its own line ---------- */
+if (!reduce) { const h = $('.hero h1'); h.setAttribute('aria-label', h.textContent); h.innerHTML = h.textContent.trim().split(/\s+/).map((w, i) => `<span class="m" aria-hidden="true"><i style="--i:${i}">${w}</i></span>`).join(' '); }
+
+/* ---------- ticker ---------- */
+const words = ['Websites', 'Online stores', 'Web apps', 'Dashboards', 'Booking systems', 'APIs', 'Roblox games'];
+const run = words.map(w => `<span>${w}<svg><use href="#mw"/></svg></span>`).join('');
+document.querySelectorAll('.tick').forEach(t => { t.innerHTML = run + run; });
+
+/* ---------- drawings ---------- */
+const palm = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><g class="sway" style="animation-delay:-${x % 5}s"><path d="M-3 0C-2-34 4-60 14-84l5 2C9-58 5-32 5 0z"/><path d="M16-84C-2-104-26-100-36-82-20-90-4-90 16-84zM16-84C4-112-14-120-32-114-14-108 2-100 16-84zM16-84C20-112 38-122 54-114 38-108 26-100 16-84zM16-84C34-102 58-98 66-78 50-88 34-88 16-84zM16-84C28-80 42-66 42-46 34-62 26-74 16-84z"/></g></g>`;
+const boat = (x, y, s, hull, top, win) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-92 0H100L82 30H-74z" fill="${hull}"/><path d="M-66-26H56L68 0H-70z" fill="${top}"/><path d="M-40-46H30l8 20H-44z" fill="${top}"/><path d="M-58-18H50v9H-58z" fill="${win}"/><path d="M-2-46v-26h4v26zM2-72l24 7-24 7z" fill="${hull}"/><path d="M-110 34Q-60 26 0 34T110 34" fill="none" stroke="#fff" stroke-width="4" stroke-opacity=".7"/></g>`;
+
+/* Thronefall: two castles, ten soldiers a side */
+const castle = (tx, flip, a, b, flag) => `<g transform="translate(${tx} 0) scale(${flip} 1)">
+<path d="M-40 250h60v-26h26v26h26v-26h26v26h26v-26h26v26h14v330H-40z" fill="${b}"/>
+<path d="M150 330h22v-22h26v22h26v-22h26v22h26v-22h26v22h26v-22h26v22h20v250H150z" fill="${a}"/>
+<path d="M330 260h16v-26h28v26h22v-26h28v26h16v320H330z" fill="${a}"/><path d="M410 260h14v-26h0h0v0h0h16v26h0v320h-30z" fill="${b}"/>
+<path d="M30 190h110l-55-120z" fill="${flag}"/><path d="M44 190h82v90H44z" fill="${a}"/>
+<path d="M212 580V470a42 42 0 0 1 84 0v110z" fill="#1a0a0c"/><g stroke="${b}" stroke-width="5">${times(4, i => `<path d="M${226 + i * 19} 440V580"/>`)}<path d="M212 490h84M212 530h84"/></g>
+<path d="M76 210h14v34H76zM370 300h14v40h-14zM370 390h14v40h-14zM180 380h12v30h-12zM316 380h10v30h-10z" fill="#ffc27a"/>
+<path d="M383 234v-92h5v92z" fill="#1a0a0c"/><path class="wave" d="M388 144h74l-20 21 20 21h-74z" fill="${flag}"/>
+<path d="M83 70V20h4v50z" fill="#1a0a0c"/><path class="wave" d="M87 22h56l-15 15 15 15H87z" fill="${flag}"/></g>`;
+const troop = (x, y, f, c, d) => `<g transform="translate(${x} ${y}) scale(${f} 1)"><g class="step" style="animation-delay:-${d}s"><path d="M18-74L34 20h-4L14-74z" fill="#ffd9c7"/><path d="M12-72l4-22 6 21z" fill="#fff"/><path d="M-14 0h28l6 46H-18z" fill="#1a0a0c"/><circle cy="-14" r="15" fill="${c}"/><path d="M-4-16h20v7H-4z" fill="#1a0a0c"/><path d="M-3-28c-12-8-18-2-22 6 8-3 14-1 22 2z" fill="#fff"/><path d="M-6 4h24v18c0 10-12 16-12 16S-6 32-6 22z" fill="${c}"/></g></g>`;
+$('#s-throne').innerHTML = `<svg viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Two castles face each other at dusk while ten soldiers from each side march toward a throne on a hill">
+<defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#3a0d12"/><stop offset=".55" stop-color="#c23a14"/><stop offset="1" stop-color="#ff9a4d"/></linearGradient></defs>
+<rect width="1600" height="700" fill="url(#dusk)"/><circle cx="800" cy="330" r="235" fill="#ff8a3d"/><circle cx="800" cy="330" r="172" fill="#ffb765"/>
+<g fill="#e0602a" opacity=".7"><path d="M120 120h330c0-22-30-34-60-26-20-34-90-34-108 0-40-14-90 0-162 26zM1130 90h300c-20-26-60-28-90-14-30-26-80-22-96 4-40-10-80-4-114 10z"/></g>
+<path d="M0 470L170 330 300 420 470 300 640 450 800 380 960 450 1130 290 1290 420 1440 320 1600 460V700H0z" fill="#8f2512"/>
+${castle(0, 1, '#d9cfc9', '#9c8d88', '#ff5a1f')}<g id="keep">${castle(1600, -1, '#5b4a50', '#3b2d33', '#ffffff')}</g>
+<path d="M560 590C660 580 690 470 740 462H860C910 470 940 580 1040 590z" fill="#54150f"/><path d="M800 462h60c50 8 80 118 180 128H800z" fill="#3d0d0b"/>
+<path d="M752 462V330l22 22 26-46 26 46 22-22v132z" fill="#ffd27a"/><path d="M770 462V372h60v90z" fill="#c93400"/><path d="M740 408h18v54h-18zM842 408h18v54h-18zM752 440h96v22h-96z" fill="#e59a35"/>
+<g class="crown"><path d="M750 262l-12-74 34 32 28-52 28 52 34-32-12 74z" fill="#fff"/><path d="M750 262h100v14H750z" fill="#ffd27a"/><circle cx="800" cy="160" r="8" fill="#ffd27a"/><circle cx="736" cy="182" r="7" fill="#ffd27a"/><circle cx="864" cy="182" r="7" fill="#ffd27a"/></g>
+<path d="M0 572C300 548 560 590 800 588S1300 548 1600 572V700H0z" fill="#26090a"/>
+<g class="march">${times(10, i => troop(250 + (i % 5) * 78 + (i > 4 ? 36 : 0), i > 4 ? 628 : 572, 1, '#ff5a1f', i * .13))}</g>
+<g class="march r">${times(10, i => troop(1350 - (i % 5) * 78 - (i > 4 ? 36 : 0), i > 4 ? 628 : 572, -1, '#f2e9e4', i * .17))}</g><g fill="#ffc27a">${times(18, i => `<circle class="ember" style="animation-delay:-${i * .83 % 5}s" cx="${i * 211 % 1600}" cy="${600 + i * 23 % 70}" r="${2 + i % 3}"/>`)}</g><g id="shots"></g>
+<g transform="translate(1000 60)" font-family="Archivo,Arial" font-weight="800" font-size="24" fill="#fff"><text id="hpt" x="110" y="-12" text-anchor="middle">Enemy keep</text><path d="M8 0H224L216 20H0z" fill="#1a0a0c"/><path id="hp" d="M8 0H224L216 20H0z" fill="#ff5a1f"/></g></svg>`;
+
+/* Evershine: the crossing */
+const ferry = `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A ferry crossing from the pier at Padre Burgos to Limasawa Island">
+<defs><linearGradient id="day" x2="0" y2="1"><stop stop-color="#36a7dd"/><stop offset="1" stop-color="#c8f0ef"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#1fa3ab"/><stop offset="1" stop-color="#075561"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#day)"/><circle cx="250" cy="110" r="46" fill="#fff6d8"/>
+<g fill="#fff" class="bob"><path d="M430 104h170c0-20-26-30-46-20-16-30-66-28-76 4-22-8-44 0-48 16zM60 176h120c-4-18-26-22-40-12-14-20-46-16-50 4-14-4-26 0-30 8z"/></g>
+<path d="M0 262C90 226 180 230 260 262z" fill="#7cc3c4"/><rect y="260" width="800" height="240" fill="url(#sea)"/>
+<path d="M470 266C510 214 560 172 620 168S720 130 800 122V266z" fill="#1d7c55"/><path d="M640 266C680 210 730 190 800 176V266z" fill="#125a3f"/><path d="M440 268C520 254 640 258 800 252v26C660 284 520 284 440 268z" fill="#f7e1ae"/>
+${palm(560, 262, .82, '#0c4631')}${palm(610, 262, 1.1, '#0c4631')}${palm(730, 258, 1.3, '#0a3a29')}
+<g fill="#bdf1ec" opacity=".55">${times(16, i => `<rect x="${(i * 137) % 760}" y="${300 + i * 12}" width="${36 + (i * 17) % 60}" height="3" rx="1.5"/>`)}</g>
+<path d="M0 316h132v16H0z" fill="#7a4a2b"/><path d="M16 332h12v80H16zM66 332h12v70H66zM112 332h12v60h-12z" fill="#553019"/>
+<g class="boat"><g class="bob">${boat(300, 350, 1.05, '#0b5d58', '#ffffff', '#1b98a0')}</g></g>
+<g font-family="Archivo,Arial" font-weight="750" font-size="21"><rect x="24" y="436" width="172" height="42" rx="8" fill="#fff"/><text x="42" y="464" fill="#075561">Padre Burgos</text><rect x="642" y="436" width="134" height="42" rx="8" fill="#fff"/><text x="660" y="464" fill="#075561">Limasawa</text></g><path d="M212 457H620" stroke="#fff" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round"/></svg>`;
+
+/* TubigTrack: a pin for every house */
+const house = (x, y, r) => `<g transform="translate(${x} ${y})"><path d="M-26 8L10 26 40 10 40 30 12 46-26 28z" fill="#0b4a63" opacity=".16"/><path d="M-24-12L6 2V32L-24 17z" fill="#fff"/><path d="M6 2L34-12V17L6 32z" fill="#dbe7ea"/><path d="M-30-12L-4-36 12 2z" fill="${r}"/><path d="M-4-36L38-15 6 5z" fill="${r}"/><path d="M-4-36L38-15 6 5z" fill="#000" opacity=".16"/><path d="M-14 0l9 4v11l-9-4z" fill="#0b4a63"/></g>`;
+const pin = (x, y, c, d) => `<g transform="translate(${x} ${y})"><path class="pin" style="animation-delay:${d}s" stroke="#fff" stroke-width="2" d="M0 0C-7-13-21-22-21-38a21 21 0 0 1 42 0C21-22 7-13 0 0zM0-46a8 8 0 1 0 .01 0z" fill="${c}" fill-rule="evenodd"/></g>`;
+const lots = [[110, 120], [230, 84], [350, 130], [250, 200], [130, 252], [390, 262], [610, 96], [700, 170], [590, 220], [710, 300], [570, 350], [270, 334], [140, 400], [400, 410]];
+const pay = ['#148a5b', '#d4351c', '#148a5b', '#148a5b', '#7b8b92', '#d4351c', '#148a5b', '#148a5b', '#d4351c', '#148a5b', '#7b8b92', '#148a5b', '#148a5b', '#d4351c'];
+const water = `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A map of houses with green pins for paid, red for unpaid and grey for not yet billed">
+<rect width="800" height="500" fill="#e9f0dd"/><path d="M0 0h190C150 60 60 60 0 110zM800 380V500H610c20-60 100-100 190-120z" fill="#c9deb0"/>
+<path d="M480-10C430 90 540 150 490 250S440 400 500 510" fill="none" stroke="#8fd3e8" stroke-width="58"/><path d="M480-10C430 90 540 150 490 250S440 400 500 510" fill="none" stroke="#c0e8f3" stroke-width="16" stroke-dasharray="50 34" stroke-linecap="round"/>
+<path d="M-10 170C160 150 300 190 480 178S700 230 810 236M190 510C180 380 210 250 190 160S170 40 190-10M650-10C640 120 660 250 650 510M-10 350C160 320 300 370 440 350" fill="none" stroke="#fff" stroke-width="19"/><path d="M448 158h84v40h-84z" fill="#d9c3a0"/>
+${lots.map(([x, y], i) => house(x, y, ['#e8734a', '#3f8fa8', '#c75b39'][i % 3])).join('')}${lots.map(([x, y], i) => `<g class="tap" role="button" tabindex="0" data-i="${i}" aria-label="House ${i + 1}: change billing status">${pin(x + 5, y - 36, pay[i], i * .21)}<rect x="${x - 34}" y="${y - 92}" width="76" height="126" fill="transparent" style="stroke:none"/></g>`).join('')}
+<g font-family="Archivo,Arial" font-weight="750" font-size="20">${[['Paid', '#148a5b', 24, 78], ['Unpaid', '#d4351c', 112, 102], ['Not billed', '#5f7078', 224, 124]].map(([t, c, x, w]) => `<rect x="${x}" y="444" width="${w}" height="38" rx="8" fill="${c}"/><text x="${x + w / 2}" y="470" text-anchor="middle" fill="#fff">${t}</text>`).join('')}</g></svg>`;
+
+/* TCM Parking: 23 slots */
+const car = (x, y, c, moto) => moto ? `<g transform="translate(${x} ${y})"><rect x="-5" y="-30" width="10" height="60" rx="5" fill="#0b0a0a"/><rect x="-9" y="-12" width="18" height="30" rx="8" fill="${c}"/><rect x="-15" y="-19" width="30" height="5" rx="2.5" fill="#d8dedb"/></g>`
+: `<g transform="translate(${x} ${y})"><rect x="-22" y="-39" width="48" height="82" rx="13" fill="#000" opacity=".25"/><rect x="-24" y="-42" width="48" height="82" rx="13" fill="${c}"/><path d="M-18-16Q0-26 18-16L15-3H-15zM-15 20H15L18 30Q0 36-18 30z" fill="#14231e"/><rect x="-15" y="-1" width="30" height="19" rx="4" fill="#fff" opacity=".22"/><rect x="-20" y="-41" width="10" height="5" rx="2" fill="#fff6c9"/><rect x="10" y="-41" width="10" height="5" rx="2" fill="#fff6c9"/></g>`;
+const paint = ['#ff5a1f', '#f4f4f2', '#d4351c', '#3f8fa8', '#ffc247', '#8b9a94'];
+const parking = `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Campus parking lot from above with 11 car slots and 12 motorcycle slots; tap a slot to park or free it">
+<rect width="800" height="500" fill="#0d4f3c"/><rect x="24" y="24" width="752" height="452" rx="18" fill="#3a4642"/>
+<path d="M40 262H760" stroke="#ffc247" stroke-width="5" stroke-dasharray="30 22"/>
+${times(11, i => { const x = 76 + i * 64.8, free = [2, 5, 7].includes(i); return `<g class="tap slot ${free ? 'free' : ''}" role="button" tabindex="0" aria-label="Car slot ${i + 1}"><rect x="${x - 30}" y="52" width="60" height="108" rx="5" fill="${free ? '#1f9468' : '#2d3734'}" stroke="#fff" stroke-width="3"/><text x="${x}" y="184" font-family="Archivo,Arial" font-weight="700" font-size="17" text-anchor="middle" fill="#fff">${i < 8 ? 'A0' + (i + 1) : 'B0' + (i - 7)}</text><g class="veh">${car(x, 106, paint[i % 6])}</g></g>`; })}
+${times(12, i => { const x = 70 + i * 60, free = [2, 5, 8, 10].includes(i); return `<g class="tap slot m ${free ? 'free' : ''}" role="button" tabindex="0" aria-label="Motorcycle slot ${i + 1}"><rect x="${x - 25}" y="350" width="50" height="84" rx="5" fill="${free ? '#1f9468' : '#2d3734'}" stroke="#fff" stroke-width="3"/><text x="${x}" y="458" font-family="Archivo,Arial" font-weight="700" font-size="16" text-anchor="middle" fill="#fff">M${String(i + 1).padStart(2, '0')}</text><g class="veh">${car(x, 392, paint[(i + 2) % 6], 1)}</g></g>`; })}</svg>`;
+
+/* MLBB: the bracket */
+const bracket = `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="group" aria-label="A playable tournament bracket">
+<rect width="800" height="500" fill="#171211"/><path d="M560 0h240v500H400z" fill="#221a18"/>
+<g class="bob"><g transform="translate(130 -78) scale(.8)"><path d="M566 158c-34 0-34 74 30 82l-4-16c-30-6-34-44-22-50zM734 158c34 0 34 74-30 82l4-16c30-6 34-44 22-50z" fill="#ff8a5c"/><path d="M572 132H728c2 90-26 144-78 152-52-8-80-62-78-152z" fill="#ff5a1f"/><path d="M650 132h78c2 90-26 144-78 152z" fill="#c93400"/><rect x="562" y="120" width="176" height="20" rx="6" fill="#ffd9c7"/><path d="M638 280h24l8 48h-40z" fill="#c93400"/><path d="M598 328h104l10 40H588z" fill="#ffd9c7"/><svg x="604" y="172" width="92" height="40" color="#fff"><use href="#mw"/></svg></g></g><g id="league"></g></svg>`;
+
+$('#quad').innerHTML = [
+  ['Evershine Booking', 'Ferry booking, Padre Burgos to Limasawa', 'Search a trip, reserve a seat, and manage it later with a reference code. No account and no call to the office.', 'evershine-booking', '#075561', '#fff', ferry],
+  ['TubigTrack', 'Water billing for a community water service', 'Read the meters, bill every household in one pass, and see who has paid on a map of the whole barangay.', 'tubigtrack', '#ffffff', '#0b0a0a', water],
+  ['TCM Parking System', 'Smart parking for The College of Maasin', 'Students check in with a QR code and guards see all 23 slots live. A camera that detects which slot a vehicle took is in calibration.', 'tcm-parking', '#ffc247', '#0b0a0a', parking],
+  ['MLBB Tournament System', 'Mobile Legends tournaments, sign-up to final', 'Brackets that build themselves, scores that move teams on, and stats for all 133 heroes and every player.', 'mlbb-tournament', '#2a2321', '#fff', bracket],
+].map(([t, k, p, u, bg, fg, art], i) => `<article style="background:${bg};color:${fg}"><div class="scene">${art}</div><div class="cap"><div><h3>${t}</h3><small>${k}</small></div><p>${p}</p><p class="try" id="try${i}" role="status"></p><a href="${SITE}${u}/" target="_blank" rel="noopener">Read the ${t} case study</a></div></article>`).join('');
+
+/* ---------- project list, and the dialog that holds the playable demos ---------- */
+$('#wlist').innerHTML = WORKS.map((o, i) => `<article class="${i ? '' : 'on'}"><img src="${SHOTS[o.shot]}" alt="${o.t} screenshot" loading="lazy"><h3>${o.t}</h3><small>${o.k}</small><p>${o.p}</p><div class="row"><a class="btn orange" href="${o.url}" target="_blank" rel="noopener"><span>${o.link}</span></a><button class="btn line" type="button" data-demo="${i}"><span>Play the demo</span></button></div></article>`).join('');
+$('#wtabs').innerHTML = WORKS.map(o => `<button type="button" aria-label="${o.t}"><span>${o.t.split(' ')[0]}</span></button>`).join('');
+const play = $('#play');
+const openDemo = i => { play.querySelector('.lead').hidden = i > 0; $('#quad').hidden = !i; [...$('#quad').children].forEach((a, k) => { a.hidden = k !== i - 1; }); play.showModal(); };
+$('#wlist').addEventListener('click', e => { const b = e.target.closest('[data-demo]'); if (b) openDemo(+b.dataset.demo); });
+play.addEventListener('click', e => { if (e.target === play || e.target.closest('.shut')) play.close(); });
+
+/* ---------- playable demos: they run on their own until someone taps ---------- */
+const demo = (i, act, auto) => {
+  const el = $('#quad').children[i].querySelector('.scene'); let touched = false, seen = false;
+  const go = e => { const t = e.target.closest('.tap'); if (!t) return; touched = true; act(t); };
+  el.addEventListener('click', go);
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
+  const eye = new IntersectionObserver(([x]) => { seen = x.isIntersecting; }, { threshold: .3 }); eye.observe(el);
+  if (!reduce && auto) setInterval(() => { if (seen && !touched && !document.hidden) auto(el); }, 2600);
+  return el;
+};
+/* Thronefall: tap to fire a volley at the enemy keep */
+{
+  const el = $('#s-throne'), shots = $('#shots'), keep = $('#keep'), NS = 'http://www.w3.org/2000/svg'; let hp = 6, seen = false, busy = false;
+  const mk = (d, fill) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', fill); shots.append(p); return p; };
+  const fling = (x0, y0, x1, y1, top, ms, fire, done) => {
+    if (reduce) return done?.();
+    const s = mk(fire ? 'M-60-5L8-13C24-9 24 9 8 13L-60 5C-40 2-40-2-60-5z' : 'M-34-2H6V-7L22 0 6 7V2H-34z', fire ? '#ffd27a' : '#fff'), t0 = performance.now();
+    const go = t => {
+      const k = Math.min(1, (t - t0) / ms), x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k - top * 4 * k * (1 - k), dy = (y1 - y0) - top * 4 * (1 - 2 * k);
+      s.setAttribute('transform', `translate(${x} ${y}) rotate(${Math.atan2(dy, x1 - x0) * 57.3})`);
+      if (k < 1) return requestAnimationFrame(go);
+      s.remove(); for (let i = 0; i < 7; i++) { const c = mk('M-9-5H11L9 5H-11z', ['#ffd27a', '#ff5a1f', '#fff'][i % 3]), a = i * .9; c.animate([{ transform: `translate(${x1}px,${y1}px) scale(1.5)` }, { transform: `translate(${x1 + Math.cos(a) * 95}px,${y1 + Math.sin(a) * 80}px) scale(0) rotate(200deg)` }], { duration: 520, easing: 'ease-out' }).onfinish = () => c.remove(); }
+      done?.();
+    }; requestAnimationFrame(go);
+  };
+  const paintHp = () => { $('#hp').setAttribute('transform', `scale(${Math.max(hp / 6, .001)} 1)`); };
+  const flags = [...keep.querySelectorAll('[fill="#ffffff"]')];
+  el.addEventListener('click', () => {
+    if (busy) return;
+    if (hp <= 0) { hp = 6; flags.forEach(f => f.setAttribute('fill', '#ffffff')); $('#hpt').textContent = 'Enemy keep'; paintHp(); $('#siege').textContent = 'The keep is rebuilt. Fire again.'; return; }
+    busy = true;
+    for (let i = 0; i < 6; i++) fling(300 + i * 62, 540, 1210 + i * 46, 320 + (i * 57 % 150), 240 + i * 22, 760 + i * 60, i % 2, i === 5 ? () => {
+      hp--; busy = false; paintHp(); keep.classList.remove('hit'); void keep.getBoundingClientRect(); keep.classList.add('hit');
+      if (hp) $('#siege').textContent = `Direct hit. ${hp} more ${hp === 1 ? 'volley' : 'volleys'} to take the keep.`;
+      else { flags.forEach(f => f.setAttribute('fill', '#ff5a1f')); $('#hpt').textContent = 'Keep captured'; $('#siege').textContent = 'The throne is yours. Tap to play again.'; for (let j = 0; j < 14; j++) fling(1290, 420, 700 + j * 62, 640, 330 + j * 9, 1100 + j * 40, j % 2); }
+    } : null);
+  });
+  const eye = new IntersectionObserver(([x]) => { seen = x.isIntersecting; }, { threshold: .3 }); eye.observe(el);
+  if (!reduce) setInterval(() => { if (seen && !busy && !document.hidden) { const r = Math.random(); fling(420 + r * 200, 545, 960 + r * 200, 560, 190, 950, 0); fling(1180 - r * 200, 545, 640 - r * 200, 560, 190, 1050, 0); } }, 1500);
+}
+const say = (i, s) => { $('#try' + i).textContent = s; };
+
+const sail = () => { const b = $('.boat'), on = b.classList.toggle('there'); say(0, on ? 'Sailing to Limasawa. Tap the sea to turn back.' : 'Sailing to Padre Burgos. Tap the sea to turn around.'); };
+const sea = demo(0, sail); sea.querySelector('svg').classList.add('tap'); sea.querySelector('svg').setAttribute('tabindex', '0'); say(0, 'Tap the sea to send the ferry across.');
+if (!reduce) new IntersectionObserver(([x], o) => { if (x.isIntersecting) { sail(); o.disconnect(); } }, { threshold: .5 }).observe(sea);
+
+const tone = { paid: '#148a5b', unpaid: '#d4351c', none: '#7b8b92' }, bills = pay.map(c => Object.keys(tone).find(k => tone[k] === c));
+const count = () => say(1, bills.filter(b => b === 'paid').length + ' of 14 houses paid. Tap a house to change it.');
+demo(1, t => { const i = +t.dataset.i; bills[i] = { paid: 'unpaid', unpaid: 'paid', none: 'paid' }[bills[i]]; t.querySelector('.pin').setAttribute('fill', tone[bills[i]]); count(); }); count();
+
+const slots = [...document.querySelectorAll('.slot')], free = () => say(2, slots.filter(s => s.classList.contains('free')).length + ' of 23 slots free. Tap one to park or drive off.');
+const flip = s => { const f = s.classList.toggle('free'); s.firstElementChild.setAttribute('fill', f ? '#1f9468' : '#2d3734'); free(); };
+demo(2, flip, () => flip(slots[Math.random() * 23 | 0])); free();
+
+const teams = ['Leyte Titans', 'Bontoc Blaze', 'Krakens', 'Vipers', 'Phoenix', 'Mavericks', 'Ravens', 'Wolves'], win = [0, 0, 0, 0, 0, 0, 0];
+const pairs = () => { const a = [0, 1, 2, 3].map(i => [teams[i * 2], teams[i * 2 + 1]]), g = i => a[i][win[i]]; a.push([g(0), g(1)], [g(2), g(3)]); a.push([g(4), g(5)]); return a; };
+const at = [[30, 42], [30, 152], [30, 262], [30, 372], [274, 97], [274, 317], [562, 392]];
+const ln = i => i < 4 ? `M206 ${at[i][1] + 17 + win[i] * 37}h34V${i % 2 ? at[i][1] - 20 + 37 : at[i][1] + 72}h34` : `M450 ${at[i][1] + 17 + win[i] * 37}h50V${i === 4 ? 409 : 446}h62`;
+const league = () => {
+  const p = pairs();
+  $('#league').innerHTML = `<g fill="none" stroke="#ff5a1f" stroke-width="5" stroke-linejoin="round">${times(6, i => `<path class="adv" pathLength="1" d="${ln(i)}"/>`)}</g>` + p.map((m, i) => `<g transform="translate(${at[i]})" font-family="Archivo,Arial" font-size="18" font-weight="700">${m.map((t, k) => { const w = win[i] === k; return `<g class="tap" role="button" tabindex="0" data-m="${i}" data-k="${k}" aria-label="${t} wins this match"><rect y="${k * 37}" width="176" height="34" rx="6" fill="${w ? '#fff' : '#3b302d'}"/><text x="12" y="${23 + k * 37}" fill="${w ? '#0b0a0a' : '#cfc3be'}">${t}</text>${w ? `<rect x="142" y="${k * 37}" width="34" height="34" rx="6" fill="#ff5a1f"/><text x="159" y="${23 + k * 37}" text-anchor="middle">2</text>` : ''}</g>`; }).join('')}</g>`).join('') + `<text x="650" y="366" text-anchor="middle" font-family="Archivo,Arial" font-size="26" font-weight="850" fill="#fff">${p[6][win[6]]}</text>`;
+  say(3, p[6][win[6]] + ' take the title. Tap any team to rewrite the bracket.');
+};
+demo(3, t => { win[t.dataset.m] = +t.dataset.k; league(); $('#league').querySelector(`[data-m="${t.dataset.m}"][data-k="${t.dataset.k}"]`)?.focus({ preventScroll: true }); }, () => { win[Math.random() * 7 | 0] ^= 1; league(); }); league();
+
+/* ---------- planner ---------- */
+const kinds = [
+  { id: 'site', t: 'Website', big: '2 to 4 weeks', a: 2, b: 4, p: 'A marketing site that explains what you do and turns visitors into enquiries.', l: ['Custom design', 'Mobile-first and accessible', 'SEO foundations', 'Easy content editing'], i: '<rect x="3" y="5" width="28" height="24" rx="3"/><path d="M3 12h28M8 8.500h.1M12 8.500h.1"/>' },
+  { id: 'store', t: 'Online store', big: '4 to 8 weeks', a: 4, b: 8, p: 'Checkout, payments and inventory your team can run without a developer.', l: ['Catalog and search', 'Secure checkout', 'Orders and stock', 'Email notifications'], i: '<path d="M6 11h22l2 18H4zM11 14V9a6 6 0 0 1 12 0v5"/>' },
+  { id: 'app', t: 'Web app or system', big: '6 to 12 weeks', a: 6, b: 12, p: 'Software shaped around how you work, for teams outgrowing spreadsheets.', l: ['Requirements workshop', 'Clickable prototype', 'Frontend, API and database', 'Payments and email', 'Accounts and roles', 'Testing and documentation'], i: '<path d="M4 5h11v11H4zM19 5h11v7H19zM19 16h11v13H19zM4 20h11v9H4z"/>' },
+  { id: 'game', t: 'Game', big: 'Set in your quote', a: 0, b: 0, p: 'Have a game idea? We just shipped Thronefall on Roblox. Tell us the idea and we will scope the timeline with you.', l: ['Discovery call first', 'Fixed quote and timeline'], i: '<path d="M10 10h14c5 0 8 8 7 14-1 4-5 3-7-1l-1-2H11l-1 2c-2 4-6 5-7 1-1-6 2-14 7-14zM11 13v5M8.500 15.500h5M22 15.500h.1M25 13.500h.1"/>' },
+  { id: 'care', t: 'Performance and care', big: 'Month to month', a: 12, b: 12, p: 'Keep an existing site fast, secure and current, or rescue one that has fallen behind.', l: ['Speed and accessibility audits', 'Hosting and backups', 'Security updates', 'Monthly improvements'], i: '<path d="M17 3l12 5v8c0 8-6 13-12 15C11 29 5 24 5 16V8zM11 16l4.500 4.500L23 13"/>' },
+];
+$('#picks').innerHTML = '<i class="glide" aria-hidden="true"></i>' + kinds.map((k, i) => `<label><input type="radio" name="kind" id="k-${k.id}" value="${i}" ${i ? '' : 'checked'}><svg viewBox="0 0 34 34" aria-hidden="true">${k.i}</svg>${k.t}</label>`).join('');
+$('#f-type').innerHTML = kinds.map(k => `<option>${k.t}</option>`).join('') + '<option>Not sure yet</option>';
+const show = k => {
+  $('#result').innerHTML = `<strong>${k.big}</strong>${k.a ? `<div><div class="weeks" aria-hidden="true">${times(12, i => `<i style="--i:${i}" class="${i < k.a ? 'on' : i < k.b ? 'may' : ''}"></i>`)}</div><div class="wk"><span>Week 1</span><span>Week 12</span></div></div>` : ''}<p>${k.p}</p><ul>${k.l.map(x => `<li>${x}</li>`).join('')}</ul><a class="btn orange" href="#contact"><span>Ask for a quote</span></a>`;
+  $('#picks').style.setProperty('--at', kinds.indexOf(k)); if (!reduce) [...$('#result').children].forEach((e, i) => e.animate([{ transform: 'translateY(34px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: i * 60, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+  $('#f-type').value = k.t; window.KIND = kinds.indexOf(k); dispatchEvent(new Event('kind'));
+};
+$('#picks').addEventListener('change', e => show(kinds[e.target.value]));
+show(kinds[0]);
+
+/* ---------- crew carousel text (the 3D lives in crew3d.js) ---------- */
+const first = c => c.big === 'Number 5' ? 'Number 5' : c.big;
+$('#bigs').innerHTML = CREW.map(c => `<b style="color:${c.ring};--n:${c.big.length}">${c.big}</b>`).join('');
+$('#who').innerHTML = CREW.map((c, i) => `<article class="${i ? '' : 'on'}"><h3>${c.name}</h3><p>${c.role}</p><button class="btn orange" type="button" data-mate="${i}"><span>Open profile</span></button></article>`).join('');
+const avatar = i => { const h = (window.HEADS || [])[i]; if (!h) return '<s class="av"><svg viewBox="0 0 948 328"><use href="#mw"/></svg></s>'; const w = 34 / h[2]; return `<s class="av"><img src="${FACES[i]}" alt="" style="width:${w}px;left:${20 - h[0] * w}px;top:${21 - h[1] * w}px"></s>`; };
+$('#tabs').innerHTML = CREW.map((c, i) => `<button type="button" aria-label="${c.name}"><span>${avatar(i)}<em>${c.big}</em></span></button>`).join('');
+
+/* ---------- helmets off: the real crew, revealed as you scroll ---------- */
+{
+  /* x and lift in columns, size, layer; then the same for phones */
+  const spots = [[-.93, .74, .8, 1, -.56, 1.36, .78], [-1.85, 0, 1, 3, -1.08, 0, 1], [.93, .4, 1, 2, .56, 1.0, 1], [0, 0, 1.03, 4, 0, 0, 1.03], [1.85, 0, 1, 3, .98, 0, .94]];
+  const figs = $('#figs'), cast = $('#cast'), pin = $('#cpin');
+  figs.innerHTML = CREW.map((c, i) => { const s = spots[i], h = (window.HEADS || [])[i];
+    return `<button type="button" class="fig${s[1] ? ' back' : ''}" data-i="${i}" aria-label="${c.name}, ${c.role}. Open profile" style="--c:${c.bg};--x1:${s[0]};--y1:${s[1]};--s1:${s[2]};--x2:${s[4]};--y2:${s[5]};--s2:${s[6]};z-index:${s[3]}"><span class="rise"><span class="bod">${h ? `<img src="${FACES[i]}" alt=""><canvas class="helm" style="--hx:${h[0]};--hy:${h[1]};--hh:${h[2]}"></canvas>` : '<canvas id="five3d"></canvas>'}</span></span></button>`; }).join('');
+  $('#nms').innerHTML = CREW.map((c, i) => `<span class="nm${spots[i][1] ? ' back' : ''}" style="--x1:${spots[i][0]};--x2:${spots[i][4]};--y2:${spots[i][5]};--s2:${spots[i][6]}"><b>${c.big}</b><small>${c.role}</small></span>`).join('');
+  const names = [...$('#nms').children]; figs.addEventListener('pointerover', e => { const b = e.target.closest('.fig'); names.forEach((n, i) => n.classList.toggle('hot', !!b && +b.dataset.i === i)); }); figs.addEventListener('pointerleave', () => names.forEach(n => n.classList.remove('hot')));
+  const all = [...figs.children], helms = all.map(f => f.querySelector('.helm')), rises = all.map(f => f.querySelector('.rise')), order = [1, 0, 3, 2, 4], sun = $('.csun');
+  const cut = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+  figs.addEventListener('click', e => { const b = e.target.closest('.fig'); if (b) openMate(+b.dataset.i, e.clientX || undefined, e.clientY || undefined); });
+  if (reduce) { pin.classList.add('off'); names.forEach(f => f.classList.add('bare')); cast.classList.add('still'); }
+  else {
+    let on = false, at = null;
+    const draw = () => {
+      if (!on) return; requestAnimationFrame(draw);
+      const r = cast.getBoundingClientRect(), goal = -r.top / innerHeight; at = at === null ? goal : at + (goal - at) * .16; /* 0 when the poster fills the screen */
+      sun.style.transform = `translate(-50%,${(1 - cut(at, -.9, .7)) * 46}%) scale(${.7 + .3 * cut(at, -.9, .9)})`; pin.classList.toggle('off', at > .3);
+      all.forEach((f, i) => {
+        const n = order.indexOf(i), k = cut(at, .1 + n * .1, .55 + n * .1), up = 1 - (1 - cut(at, -.85 + n * .05, .02)) ** 2;
+        rises[i].style.transform = `translate3d(0,${(1 - up) * 62}%,0)`; names[i].classList.toggle('bare', k > .22 || (i === 4 && at > .55));
+        if (helms[i]) { const s = i % 2 ? 1 : -1, w = k < .16 ? Math.sin(k * 120) * 5 : 0, z = cut(k, .14, 1); helms[i].style.transform = `translate(-50%,-50%) translate3d(${s * z * z * 60}%,${-z * z * 330}%,0) rotate(${w + s * z * 75}deg) scale(${1 + z * .35})`; helms[i].style.visibility = k < 1 ? '' : 'hidden'; }
+      });
+    };
+    new IntersectionObserver(es => { const was = on; on = es[es.length - 1].isIntersecting; if (on && !was) { at = null; draw(); } }).observe(cast);
+  }
+}
+
+/* ---------- member profiles: click an astronaut ---------- */
+window.MATE = -1;
+{
+  const d = $('#mate'), body = $('#m-body'), port = $('#port'), helm = $('#m-helm');
+  /* the portrait poster; the button swaps it for the 3D astronaut */
+  const face = (suit, dir) => {
+    const i = window.MATE, has = !!(window.FACES || [])[i]; window.SUIT = suit || !has; d.classList.toggle('suit', window.SUIT); helm.hidden = !has; helm.firstElementChild.textContent = suit ? 'Helmet off' : 'Helmet on';
+    if (window.SUIT || reduce) return; const E = 'cubic-bezier(.16,1,.3,1)', go = (e, a, ms, delay = 0) => e && e.animate([a, {}], { duration: ms, delay, easing: E, fill: 'backwards' });
+    go(port.querySelector('.p-sun'), { transform: 'translate(-50%,-50%) scale(.2)' }, 900); port.querySelectorAll('.p-bar').forEach((b, k) => go(b, { translate: `${k % 2 ? 130 : -130}% 0` }, 900, 80 + k * 70));
+    port.querySelectorAll('.p-man').forEach((m, k) => go(m, { translate: `${dir * (30 + k * 26)}% 12%`, opacity: 0 }, 950, 300 - k * 90));
+  };
+  helm.addEventListener('click', () => { const s = !window.SUIT; face(s, 1); if (s) dispatchEvent(new CustomEvent('mate', { detail: 1 })); });
+  d.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !reduce) { port.style.setProperty('--px', (e.clientX / innerWidth - .5).toFixed(3)); port.style.setProperty('--py', (e.clientY / innerHeight - .5).toFixed(3)); } }, { passive: true });
+  const card = (o, own) => `<article class="proj${own ? '' : ' small'}">${o.shot || o.img ? `<div class="pic"><img src="${o.img || SHOTS[o.shot]}" alt="${o.t} screenshot"></div>` : ''}<div><h4>${o.t}</h4><small>${o.k || ''}</small>${own && o.p ? `<p>${o.p}</p>` : ''}<div class="row">${o.url ? `<a class="btn ${own ? 'orange' : 'line'}" href="${o.url}" target="_blank" rel="noopener"><span>${o.link || 'Visit'}</span></a>` : ''}${own && WORKS.includes(o) ? `<button class="btn line" type="button" data-demo="${WORKS.indexOf(o)}"><span>Play the demo</span></button>` : ''}</div></div></article>`;
+  const fill = (i, dir = 1) => {
+    const c = CREW[i], own = (c.projects || []).map(p => typeof p === 'string' ? WORKS.find(w => w.t === p) : p).filter(Boolean), rest = WORKS.filter(w => !own.includes(w) && w.t !== 'Thronefall');
+    window.MATE = i; d.style.setProperty('--c', c.bg); d.setAttribute('aria-label', c.name);
+    $('#m-big').innerHTML = `<b style="--n:${c.big.length}">${c.big}</b>`;
+    body.innerHTML = `<header><h2 class="plain">${c.name}</h2><p>${c.role}</p></header>
+      <h3>Personal projects</h3>${own.length ? own.map(o => card(o, true)).join('') : `<div class="empty"><svg viewBox="0 0 948 328" aria-hidden="true"><use href="#mw"/></svg><p>${c.big === 'Number 5' ? 'Our fifth member is still under wraps. Their projects arrive with their name.' : `${c.big} has not shared a personal project here yet. This is where it lands.`}</p></div>`}
+      <h3>Built by the team</h3><div class="team">${rest.map(o => card(o)).join('')}</div>`;
+    port.innerHTML = FACES[i] ? `<i class="p-sun"></i><i class="p-bar"></i><i class="p-bar"></i><i class="p-bar"></i><i class="p-man echo"></i><i class="p-man echo two"></i><img class="p-man" src="${FACES[i]}" alt="Portrait of ${c.name}">` : ''; port.style.setProperty('--face', FACES[i] ? `url(${FACES[i]})` : 'none'); port.style.setProperty('--big', i ? 1 : .9); port.style.setProperty('--ar', [.885, .8876, .8863, .766][i] || 1); face(false, dir);
+    $('#m-side').scrollTop = 0; d.scrollTop = 0; dispatchEvent(new CustomEvent('mate', { detail: dir }));
+    if (!reduce) { [...body.children].forEach((e, k) => e.animate([{ transform: `translate(${dir * 70}px,0) skewX(${dir * -6}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: 140 + k * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })); $('#m-big').firstChild.animate([{ transform: `translateX(${dir * 60}vw)` }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.16,1,.3,1)' }); }
+  };
+  let shutting = false;
+  const iris = (on, x, y) => d.animate([{ clipPath: `circle(0% at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }], { duration: on ? 850 : 420, direction: on ? 'normal' : 'reverse', easing: 'cubic-bezier(.6,0,.2,1)' });
+  let ox = innerWidth / 2, oy = innerHeight / 2;
+  window.openMate = (i, x = innerWidth / 2, y = innerHeight / 2) => { if (d.open) return; ox = x; oy = y; d.showModal(); fill(i); if (!reduce) iris(true, x, y); };
+  const close = () => { if (shutting) return; const end = () => { if (!d.open) return; shutting = false; window.MATE = -1; d.close(); }; if (reduce) return end(); shutting = true; iris(false, ox, oy).onfinish = end; setTimeout(end, 600); };
+  const go = s => fill((window.MATE + s + 5) % 5, s);
+  d.addEventListener('cancel', e => { e.preventDefault(); close(); }); d.addEventListener('close', () => { window.MATE = -1; });
+  $('#m-shut').addEventListener('click', close); $('#m-prev').addEventListener('click', () => go(-1)); $('#m-next').addEventListener('click', () => go(1));
+  d.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  body.addEventListener('click', e => { const b = e.target.closest('[data-demo]'); if (b) openDemo(+b.dataset.demo); });
+  $('#who').addEventListener('click', e => { const b = e.target.closest('[data-mate]'); if (b) openMate(+b.dataset.mate, e.clientX || undefined, e.clientY || undefined); });
+  $('#group3d').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); openMate(Math.min(4, Math.max(0, Math.floor((e.clientX - r.x) / r.width * 5))), e.clientX, e.clientY); });
+}
+
+/* ---------- process: the rocket climbs from the sea to space as you scroll ---------- */
+const steps = [
+  ['Discover', '1 to 3 days', 'A call about your goals, users and constraints. We agree on what gets built.', 'You get a written scope, a fixed quote and a timeline.'],
+  ['Design', '1 to 2 weeks', 'Layouts and a clickable prototype to comment on before any code is written.', 'You get phone and desktop designs, revised until approved.'],
+  ['Build', '2 to 8 weeks', 'Development on a private preview link, tested on real devices.', 'You get a live preview and weekly progress updates.'],
+  ['Launch and support', 'Ongoing', 'We go live, hand everything over and stay available.', 'You get training, all your logins and 30 days of free fixes.'],
+];
+$('#steps').innerHTML = steps.map(([t, d, p, g], i) => `<li class="${i ? '' : 'on'}"><h3>${t}</h3><b>${d}</b><p>${p}</p><p>${g}</p></li>`).join('');
+$('#ptabs').innerHTML = steps.map(([t]) => `<button type="button" aria-label="${t}"><span>${t}</span></button>`).join('');
+if (!reduce) {
+  const sec = $('#process'), pin = $('#ppin'), cv = $('#flight'), c = cv.getContext('2d'), lis = [...$('#steps').children], tabs = [...$('#ptabs').children];
+  let W = 0, H = 0, seen = false, p = 0, last = 0, now = 0, puffs = [];
+  const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), rgb = a => `rgb(${a.map(Math.round)})`, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), part = (x, a, b) => clamp((x - a) / (b - a));
+  const TOP = [[74, 16, 12], [26, 7, 11], [5, 3, 5]], LOW = [[255, 126, 48], [150, 38, 12], [22, 8, 8]], shade = (K, k) => k < .5 ? mix(K[0], K[1], k * 2) : mix(K[1], K[2], k * 2 - 1);
+  let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const stars = Array.from({ length: 170 }, () => [rnd(), rnd(), .3 + rnd() * .7, rnd() * 6]), clouds = Array.from({ length: 9 }, (_, i) => [rnd(), .25 + i * .3, .5 + rnd() * .8, rnd() < .5 ? -1 : 1]), chips = Array.from({ length: 26 }, () => [rnd(), rnd() * 2.4, .4 + rnd(), rnd() * 6]);
+  const puff = (() => { const k = document.createElement('canvas'); k.width = k.height = 128; const x = k.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.4, '#ffffff70'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return k; })();
+  const warm = (() => { const k = document.createElement('canvas'); k.width = k.height = 128; const x = k.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#fff1d0'); g.addColorStop(.25, '#ffae4ccc'); g.addColorStop(.6, '#ff4a1040'); g.addColorStop(1, '#ff4a1000'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return k; })();
+  const fins = new Path2D('M-34-15l-20-17 38 7zM-34 15l-20 17 38-7z'), hull = new Path2D('M-46-16C-10-24 26-18 48 0 26 18-10 24-46 16z'), nose = new Path2D('M24-13C34-9 42-5 48 0 42 5 34 9 24 13c4-8 4-18 0-26z'), mark = new Path2D($('#mwpath').getAttribute('d'));
+  const fit = () => { const d = Math.min(devicePixelRatio, 1.5); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
+  const hills = (y, amp, f, o, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, H + 200); for (let x = 0; x <= W + 12; x += 12) c.lineTo(x, y - amp * (.5 + .5 * Math.sin(x / W * f + o)) - amp * .3 * Math.sin(x / W * f * 2.7 + o * 2)); c.lineTo(W + 12, H + 200); c.fill(); };
+  const round = (...k) => { const g = c.createLinearGradient(0, -20, 0, 20); k.forEach(([o, v]) => g.addColorStop(o, v)); return g; }; /* light falling across a cylinder */
+  const steel = round([0, '#ffb27a'], [.12, '#fff3ea'], [.34, '#ffffff'], [.6, '#d8beb0'], [.84, '#6b3a28'], [1, '#ff7a35']), lava = round([.1, '#ffd2a8'], [.32, '#ff7a35'], [.6, '#d93c06'], [.86, '#5e1503'], [1, '#ff6a1f']), finL = c.createLinearGradient(0, -32, 0, 32); finL.addColorStop(0, '#ff8a4c'); finL.addColorStop(.45, '#c93400'); finL.addColorStop(1, '#5e1503');
+  const draw = (t, dt) => {
+    const slim = W / H < .9, k = p, up = k ** 1.35 * H * 3.2, g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, rgb(shade(TOP, k))); g.addColorStop(1, rgb(shade(LOW, k))); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (const [x, y, s, o] of stars) { c.globalAlpha = part(k, .12, .6) * (.5 + .5 * Math.sin(t * 1.5 + o)) * s; const l = 1.4 * s; c.fillStyle = '#ffe9da'; c.fillRect(x * W, ((y + up * .00012 * s) % 1) * H, l, l * (1 + part(k, .05, .3) * 4 * (1 - part(k, .7, 1)))); } c.globalAlpha = 1;
+    /* the sun goes down behind you, the planet's edge comes into view */
+    const sx = W * (slim ? .5 : .67), sun = H * .74 + up * .5; if (sun < H * 1.6) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .55; const r = H * .9; c.drawImage(warm, sx - r, sun - r, r * 2, r * 2); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#fff0cf'; c.beginPath(); c.arc(sx, sun, H * .15, 0, 7); c.fill(); }
+    const land = H * .86 + up; if (land < H + 160) { hills(land - 8, H * .1, 7, 1.3, '#3a100c'); hills(land + 14, H * .05, 11, 4, '#150708'); c.fillStyle = '#0b0506'; c.fillRect(0, land + 18, W, H); c.fillStyle = '#ff9a4d55'; for (let i = 0; i < 16; i++) { const w = (150 - i * 7) * (1 + .2 * Math.sin(t * 2 + i)); c.fillRect(sx - w / 2, land + 26 + i * 9, w, 2.4); } }
+    const orb = part(k, .62, 1); if (orb) { const R = Math.max(W, H) * 1.5, y = H + R - H * .2 * orb; let q = c.createRadialGradient(sx, y, R * .965, sx, y, R * 1.05); q.addColorStop(0, '#ff6a1f'); q.addColorStop(.2, '#ff5a1f90'); q.addColorStop(1, '#ff5a1f00'); c.fillStyle = q; c.beginPath(); c.arc(sx, y, R * 1.05, 0, 7); c.fill(); c.fillStyle = '#0a0405'; c.beginPath(); c.arc(sx, y, R * .985, 0, 7); c.fill(); }
+    const ecl = part(k, .5, .95); if (ecl) { const r = Math.min(W, H) * .085, x = W * (slim ? .82 : .88), y = H * (.05 + .2 * ecl); c.globalAlpha = ecl; c.globalCompositeOperation = 'lighter'; c.drawImage(warm, x - r * 3.4, y - r * 3.4, r * 6.8, r * 6.8); c.globalCompositeOperation = 'source-over'; c.fillStyle = '#050203'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.globalAlpha = 1; }
+    /* cloud layers rush past */
+    for (const [x, y, s, d] of clouds) { const cy = H * .5 - y * H + up * (.75 + s * .3); if (cy < -300 || cy > H + 300) continue; const w = W * .7 * s, cx = x * W + d * t * 7; c.globalAlpha = .34 * (1 - part(k, .45, .75)); for (let i = 0; i < 5; i++) c.drawImage(puff, cx + (i - 2.5) * w * .22, cy + Math.sin(i * 2.2) * 26, w * .5, w * .15); } c.globalAlpha = 1;
+    for (const [x, y, s, o] of chips) { const cy = -y * H + up * (.55 + s * .3); if (cy < -40 || cy > H + 40) continue; c.save(); c.translate(x * W, cy); c.rotate(t * .4 * s + o); c.transform(1, 0, -.36, 1, 0, 0); c.fillStyle = o > 3 ? '#ff5a1f' : '#ffd9c7'; c.globalAlpha = .75; c.fillRect(-9 * s, -5 * s, 18 * s, 10 * s); c.restore(); }
+    /* the rocket */
+    const S = Math.min(H * (slim ? .0026 : .0038), W * .0062), go = part(k, .015, .1), rx = sx + Math.sin(t * .9) * 10 * go, ry = H * ((slim ? .7 : .74) - (slim ? .3 : .27) * part(k, 0, .22) - .05 * part(k, .8, 1)) + Math.sin(t * 1.4) * 7 * go, a = -Math.PI / 2 + Math.sin(t * .7) * .05 * go + part(k, .78, 1) * .32, bx = rx - Math.cos(a) * 46 * S, by = ry - Math.sin(a) * 46 * S;
+    const th = .25 + .75 * go; if (Math.random() < dt * 90 * th) puffs.push({ x: bx + (Math.random() - .5) * 14 * S, y: by, u: (Math.random() - .5) * (go < .6 ? 260 : 70), v: 130 + Math.random() * 180, l: 1, s: (9 + Math.random() * 14) * S });
+    for (const f of puffs) { f.l -= dt * .85; f.x += f.u * dt; f.y += f.v * dt; f.u *= .985; const s = f.s * (1.6 - f.l); c.globalAlpha = Math.max(0, f.l) * .42; c.drawImage(f.l > .72 ? warm : puff, f.x - s, f.y - s, s * 2, s * 2); } c.globalAlpha = 1; puffs = puffs.filter(f => f.l > 0);
+    c.save(); c.translate(rx, ry); c.rotate(a); c.scale(S, S); c.globalCompositeOperation = 'lighter'; const L = (46 + Math.random() * 14) * th; c.drawImage(warm, -52 - L * 1.5, -30, L * 2.1, 60); c.drawImage(warm, -50 - L, -12, L * 1.25, 24); c.globalCompositeOperation = 'source-over';
+    c.fillStyle = '#2a1712'; c.fillRect(-53, -10, 9, 20); c.fillStyle = finL; c.fill(fins); c.fillStyle = steel; c.fill(hull); c.save(); c.clip(hull); c.fillStyle = lava; c.fillRect(-46, -30, 6, 60); c.fillRect(1, -30, 1.6, 60); c.fillRect(-34, -30, 1.2, 60); c.restore(); c.fillStyle = lava; c.fill(nose); c.fillStyle = lava; c.beginPath(); c.arc(12, 0, 8.6, 0, 7); c.fill(); const wn = c.createRadialGradient(14, -3, 0, 12, 0, 7); wn.addColorStop(0, '#ffb27a'); wn.addColorStop(.3, '#7a2408'); wn.addColorStop(1, '#0b0506'); c.fillStyle = wn; c.beginPath(); c.arc(12, 0, 6.4, 0, 7); c.fill(); c.fillStyle = '#ffffffd0'; c.beginPath(); c.ellipse(14.4, -2.6, 1.6, .9, .7, 0, 7); c.fill();
+    c.save(); c.translate(-19, 0); c.rotate(Math.PI / 2); c.scale(.026, .026); c.translate(-512, -540); c.fillStyle = '#ff5a1f'; c.fill(mark); c.restore(); c.restore();
+  };
+  const frame = ms => {
+    requestAnimationFrame(frame); const dt = Math.min(.05, (ms - last) / 1000); last = ms; if (!seen || $('dialog[open]')) return;
+    const raw = clamp(-sec.getBoundingClientRect().top / (sec.offsetHeight - pin.offsetHeight)); p += (raw - p) * (1 - Math.exp(-dt * 7)); const s = clamp((p - .06) / .94) * 4, n = Math.min(3, Math.floor(s));
+    if (n !== now) { now = n; lis.forEach((l, i) => l.classList.toggle('on', i === n)); tabs.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); }
+    tabs.forEach((b, i) => b.style.setProperty('--f', clamp(s - i))); draw(ms / 1000, dt);
+  };
+  tabs.forEach((b, i) => b.addEventListener('click', () => scrollTo({ top: scrollY + sec.getBoundingClientRect().top + (sec.offsetHeight - pin.offsetHeight) * (.06 + .94 * (i + .5) / 4) })));
+  new IntersectionObserver(([x]) => { seen = x.isIntersecting; }).observe(pin); new ResizeObserver(fit).observe(cv); fit(); requestAnimationFrame(frame);
+}
+
+/* ---------- questions ---------- */
+$('#qs').innerHTML = [
+  ['How is the price set?', 'You get a fixed quote after the discovery call, based on what needs to be built. You know the full price before work starts, and nothing is added without your written approval.'],
+  ['Who owns the finished site?', 'You do. Once the final payment is made, the design, code and content transfer to you, along with all logins and documentation.'],
+  ['Do you work with clients outside Maasin?', 'Yes. We are in the Philippines (UTC+8) and work with clients worldwide. Updates are written so you can read them on your own schedule, and calls are planned at a time that suits you.'],
+  ['What happens after launch?', 'Every launch includes 30 days of free fixes. After that, book changes as you need them or choose a monthly care plan for hosting, updates and improvements.'],
+].map(([q, a], i) => `<details name="ask"${i ? '' : ' open'}><summary><span>${q}</span></summary><p>${a}</p></details>`).join('');
+$('#qs').addEventListener('toggle', e => { if (e.target.open) dispatchEvent(new Event('asked')); }, true);
+
+/* ---------- motion extras ---------- */
+if (!reduce) {
+  /* headlines: words swing up as they enter; they are plain visible text otherwise */
+  const see = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; see.unobserve(e.target); [...e.target.children].forEach((w, i) => w.animate([{ transform: 'translateY(90%) rotate(9deg) skewX(-14deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 760, delay: i * 75, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })); }), { threshold: .35 });
+  document.querySelectorAll('h2:not(.plain)').forEach(h => { h.innerHTML = h.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' '); see.observe(h); });
+  /* buttons lean toward the pointer, demo scenes tilt */
+  if (matchMedia('(hover: hover)').matches) {
+    document.addEventListener('pointermove', e => { const b = e.target.closest?.('.btn'); if (b) { const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.x - r.width / 2) * .16}px ${(e.clientY - r.y - r.height / 2) * .28}px`; b.onpointerleave = () => { b.style.translate = ''; }; } }, { passive: true });
+    document.querySelectorAll('.quad .scene').forEach(s => {
+      s.addEventListener('pointermove', e => { const r = s.getBoundingClientRect(), v = s.firstElementChild.style; v.setProperty('--ry', ((e.clientX - r.x) / r.width - .5) * 9 + 'deg'); v.setProperty('--rx', (.5 - (e.clientY - r.y) / r.height) * 7 + 'deg'); v.setProperty('--z', 1.07); });
+      s.addEventListener('pointerleave', () => s.firstElementChild.removeAttribute('style'));
+    });
+  }
+}
+/* the ticker leans with your scroll speed */
+if (!reduce) { let y = scrollY, v = 0; const tk = [...document.querySelectorAll('.tick')].map(t => t.parentNode), lean = () => { v += ((scrollY - y) - v) * .12; y = scrollY; tk.forEach(t => { t.style.setProperty('--lean', Math.max(-14, Math.min(14, v * .22)) + 'deg'); }); requestAnimationFrame(lean); }; requestAnimationFrame(lean); }
+const bar = $('#bar'); const prog = () => { bar.style.transform = `scaleX(${scrollY / (document.documentElement.scrollHeight - innerHeight)})`; }; addEventListener('scroll', prog, { passive: true }); prog();
+
+/* ---------- mini game: squash the bugs ---------- */
+{
+  const cv = $('#game'), c = cv.getContext('2d'), gate = $('#gate'); let stop = 0, W = 0, H = 0, bugs = [], bits = [], score = 0, combo = 0, hitAt = -9, shake = 0, left = 0, on = false, last = 0, born = 0, seen = false, best = 0;
+  try { best = +localStorage.getItem('mw-bugs') || 0; } catch {}
+  const fit = () => { const d = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
+  const spawn = () => { const a = Math.random() * 6.28, gold = on && Math.random() < .09; bugs.push({ gold, x: W / 2 + Math.cos(a) * W * .56, y: H / 2 + Math.sin(a) * H * .6, a: a + 3.14 + (Math.random() - .5), v: (on ? 95 : 45) + Math.random() * 70 + score * 2.2, s: .8 + Math.random() * .5, h: gold ? '#ffe08a' : ['#ff5a1f', '#ffd9c7', '#c93400', '#ffc247'][Math.random() * 4 | 0], t: Math.random() * 9 }); };
+  const bug = b => {
+    c.save(); c.translate(b.x, b.y); if (b.gold) { c.shadowColor = '#ffb534'; c.shadowBlur = 34; } c.rotate(b.a); c.scale(b.s, b.s); c.lineWidth = 4; c.lineCap = 'round'; c.strokeStyle = b.h;
+    for (let i = -1; i < 2; i++) for (const k of [-1, 1]) { const w = Math.sin(b.t * 16 + i * 2 + k) * 6; c.beginPath(); c.moveTo(i * 11, k * 10); c.lineTo(i * 14 + w, k * 24); c.lineTo(i * 17 + w * 1.6, k * 32); c.stroke(); }
+    c.beginPath(); c.moveTo(26, -5); c.quadraticCurveTo(38, -8, 42, -16); c.moveTo(26, 5); c.quadraticCurveTo(38, 8, 42, 16); c.stroke();
+    c.fillStyle = '#0b0a0a'; c.beginPath(); c.arc(22, 0, 11, 0, 7); c.fill(); c.fillStyle = b.h; c.beginPath(); c.ellipse(0, 0, 25, 18, 0, 0, 7); c.fill();
+    c.fillStyle = '#ffffff50'; c.beginPath(); c.ellipse(-2, -8, 15, 5, -.1, 0, 7); c.fill();
+    c.strokeStyle = '#0b0a0a'; c.lineWidth = 3; c.beginPath(); c.moveTo(-25, 0); c.lineTo(16, 0); c.stroke(); c.fillStyle = '#0b0a0a'; for (const [x, y] of [[-9, -9], [6, -8], [-9, 9], [6, 8]]) { c.beginPath(); c.arc(x, y, 3.4, 0, 7); c.fill(); }
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(27, -5, 3, 0, 7); c.arc(27, 5, 3, 0, 7); c.fill(); c.restore();
+  };
+  const squash = b => { bugs.splice(bugs.indexOf(b), 1); const t = performance.now() / 1000; combo = t - hitAt < 1.1 ? Math.min(9, combo + 1) : 1; hitAt = t; const pts = (b.gold ? 5 : 1) * combo; score += pts; shake = b.gold ? 1 : .45; $('#g-score').textContent = score + ' points'; bits.push({ x: b.x, y: b.y, l: 1, txt: combo > 1 ? `+${pts}, ${combo} in a row` : '+' + pts }, { x: b.x, y: b.y, l: 1, ring: b.h }); for (let i = 0; i < 12; i++) { const a = i * .52; bits.push({ x: b.x, y: b.y, l: 1, u: Math.cos(a) * (90 + Math.random() * 150), w: Math.sin(a) * (90 + Math.random() * 150), h: b.h }); } };
+  const near = (x, y) => bugs.map(b => [Math.hypot(b.x - x, b.y - y), b]).sort((p, q) => p[0] - q[0])[0];
+  const end = () => { on = false; const rec = score > best; if (rec) { best = score; try { localStorage.setItem('mw-bugs', best); } catch {} } $('#g-msg').textContent = score ? `${score} points. ${rec ? 'That is your best yet.' : 'Your best is ' + best + '.'} Cleared for launch.` : 'The bugs won this one. Try again?'; $('#g-go').firstElementChild.textContent = 'Test again'; gate.hidden = false; };
+  const frame = ms => {
+    requestAnimationFrame(frame); const dt = Math.min(.05, (ms - last) / 1000); last = ms; if (!seen) return;
+    if (on) { left = stop - ms / 1000; $('#g-time').textContent = Math.max(0, Math.ceil(left)) + ' s'; if (left <= 0) end(); }
+    if ((born -= dt) < 0) { born = on ? Math.max(.24, .62 - score * .012) : .9; if (bugs.length < (on ? 16 : 9)) spawn(); }
+    c.clearRect(0, 0, W, H); c.save(); shake = Math.max(0, shake - dt * 3); if (shake && !reduce) c.translate((Math.random() - .5) * 18 * shake, (Math.random() - .5) * 18 * shake); c.strokeStyle = '#3a2219'; c.lineWidth = 2; c.beginPath(); for (let x = -H * .36; x < W; x += 64) { c.moveTo(x + H * .364, 0); c.lineTo(x, H); } for (let y = 0; y < H; y += 64) { c.moveTo(0, y); c.lineTo(W, y); } c.stroke();
+    for (const b of bugs) { b.t += dt; b.a += Math.sin(b.t * 2.3) * dt * 1.6; b.x += Math.cos(b.a) * b.v * dt; b.y += Math.sin(b.a) * b.v * dt; bug(b); }
+    bugs = bugs.filter(b => b.x > -W * .12 - 60 && b.x < W * 1.12 + 60 && b.y > -H * .2 - 60 && b.y < H * 1.2 + 60);
+    for (const p of bits) { p.l -= dt * 1.5; if (p.txt) { c.globalAlpha = Math.max(0, p.l); c.fillStyle = '#fff'; c.font = '850 26px Archivo, Arial'; c.textAlign = 'center'; c.fillText(p.txt, p.x, p.y - (1 - p.l) * 60); c.globalAlpha = 1; } else if (p.ring) { c.globalAlpha = Math.max(0, p.l); c.strokeStyle = p.ring; c.lineWidth = 7 * Math.max(0, p.l); c.beginPath(); c.arc(p.x, p.y, 18 + (1 - p.l) * 130, 0, 7); c.stroke(); c.globalAlpha = 1; } else { p.x += p.u * dt; p.y += p.w * dt; p.w += 260 * dt; const s = Math.max(0, p.l) * 8; c.fillStyle = p.h; c.beginPath(); c.moveTo(p.x - s, p.y + s * .6); c.lineTo(p.x - s * .4, p.y - s * .6); c.lineTo(p.x + s, p.y - s * .6); c.lineTo(p.x + s * .4, p.y + s * .6); c.fill(); } }
+    bits = bits.filter(p => p.l > 0); c.restore();
+  };
+  cv.addEventListener('pointerdown', e => { if (!on) return; const r = cv.getBoundingClientRect(), n = near(e.clientX - r.x, e.clientY - r.y); if (n && n[0] < 54) squash(n[1]); });
+  cv.addEventListener('keydown', e => { if (e.key !== ' ') return; e.preventDefault(); const n = on && near(W / 2, H / 2); if (n && n[0] < W * .35) squash(n[1]); });
+  $('#g-go').addEventListener('click', () => { bugs = []; bits = []; score = 0; left = 20; stop = performance.now() / 1000 + 20; born = 0; on = true; for (let i = 0; i < 7; i++) { spawn(); const b = bugs[i]; b.x = W * (.12 + Math.random() * .76); b.y = H * (.2 + Math.random() * .68); } gate.hidden = true; $('#g-score').textContent = '0 points'; combo = 0; cv.focus({ preventScroll: true }); });
+  const eye = new IntersectionObserver(([x]) => { seen = x.isIntersecting; }); eye.observe(cv); const rs = new ResizeObserver(fit); rs.observe(cv); fit(); requestAnimationFrame(frame);
+}
+
+/* ---------- the launch pass fills in as you type ---------- */
+{
+  const pass = $('#pass'), name = $('#f-name'), type = $('#f-type'), msg = $('#f-msg'), bars = $('#p-bars');
+  const put = (el, v) => { if (el.textContent === v) return; el.textContent = v; if (!reduce) el.animate([{ transform: 'translateY(8px)', opacity: .2 }, { transform: 'none', opacity: 1 }], 260); };
+  const sync = () => {
+    put($('#p-name'), name.value.trim() || 'Your name'); put($('#p-type'), type.value);
+    let h = 7; const s = name.value + type.value + msg.value; bars.innerHTML = times(44, i => { h = (h * 31 + (s.charCodeAt(i % (s.length || 1)) || 7) + i) % 9973; return `<i style="flex:${1 + h % 4};opacity:${h % 3 ? 1 : 0}"></i>`; });
+    pass.style.setProperty('--done', (name.value.trim() ? 1 : 0) + (msg.value.trim() ? 1 : 0) + 1);
+  };
+  $('#form').addEventListener('input', sync); addEventListener('kind', () => setTimeout(sync)); sync();
+  if (!reduce) {
+    $('#contact').addEventListener('pointermove', e => { const r = pass.getBoundingClientRect(); pass.style.setProperty('--ry', Math.max(-1, Math.min(1, (e.clientX - r.x - r.width / 2) / 700)) * 16 + 'deg'); pass.style.setProperty('--rx', Math.max(-1, Math.min(1, (r.y + r.height / 2 - e.clientY) / 500)) * 12 + 'deg'); pass.style.setProperty('--gx', (e.clientX - r.x) / r.width * 100 + '%'); }, { passive: true });
+    $('#form').addEventListener('submit', () => pass.firstElementChild.animate([{ transform: 'none' }, { transform: 'translateY(26px) rotate(-3deg)', offset: .25 }, { transform: 'translate(40vw,-120vh) rotate(24deg)', offset: .7 }, { transform: 'translateY(60px)', opacity: 0, offset: .71 }, { transform: 'none', opacity: 1 }], { duration: 1900, easing: 'cubic-bezier(.5,0,.3,1)' }));
+  }
+}
+
+/* ---------- contact: composes a message, sends nothing itself ---------- */
+const text = () => `Hi Maasin WebWorks,\n\n${$('#f-msg').value.trim()}\n\nProject: ${$('#f-type').value}\nFrom: ${$('#f-name').value.trim()}`;
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const a = document.createElement('a');
+  a.href = `mailto:admin@maasinwebworks.com?subject=${encodeURIComponent('New project: ' + $('#f-type').value)}&body=${encodeURIComponent(text())}`;
+  a.click();
+  $('#said').textContent = 'If your email app did not open, use Copy message and send it to admin@maasinwebworks.com.';
+});
+$('#copy').addEventListener('click', async () => {
+  if (!$('#form').reportValidity()) return;
+  try { await navigator.clipboard.writeText(text()); $('#said').textContent = 'Copied. Paste it into an email, WhatsApp or Messenger.'; }
+  catch { $('#said').textContent = 'Your browser blocked copying. Select the text and copy it by hand.'; }
+});
+}
+
+/* ---------- footer: the real time in Maasin ---------- */
+{ const c = document.getElementById('clock'), tell = () => { c.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit' }); }; tell(); setInterval(tell, 15000); }
