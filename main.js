@@ -77,16 +77,16 @@ const castle = (tx, flip, a, b, flag) => `<g transform="translate(${tx} 0) scale
 <path d="M383 234v-92h5v92z" fill="#1a0a0c"/><path class="wave" d="M388 144h74l-20 21 20 21h-74z" fill="${flag}"/>
 <path d="M83 70V20h4v50z" fill="#1a0a0c"/><path class="wave" d="M87 22h56l-15 15 15 15H87z" fill="${flag}"/></g>`;
 const troop = (x, y, f, c, d) => `<g transform="translate(${x} ${y}) scale(${f} 1)"><g class="step" style="animation-delay:-${d}s"><path d="M18-74L34 20h-4L14-74z" fill="#ffd9c7"/><path d="M12-72l4-22 6 21z" fill="#fff"/><path d="M-14 0h28l6 46H-18z" fill="#1a0a0c"/><circle cy="-14" r="15" fill="${c}"/><path d="M-4-16h20v7H-4z" fill="#1a0a0c"/><path d="M-3-28c-12-8-18-2-22 6 8-3 14-1 22 2z" fill="#fff"/><path d="M-6 4h24v18c0 10-12 16-12 16S-6 32-6 22z" fill="${c}"/></g></g>`;
-$('#s-throne').innerHTML = `<svg viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Two castles face each other at dusk while ten soldiers from each side march toward a throne on a hill">
+$('#s-throne').innerHTML = `<svg viewBox="0 -170 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Two castles face each other at dusk while ten soldiers from each side march toward a throne on a hill">
 <defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#3a0d12"/><stop offset=".55" stop-color="#c23a14"/><stop offset="1" stop-color="#ff9a4d"/></linearGradient></defs>
-<rect width="1600" height="700" fill="url(#dusk)"/><circle cx="800" cy="330" r="235" fill="#ff8a3d"/><circle cx="800" cy="330" r="172" fill="#ffb765"/>
+<rect y="-170" width="1600" height="1000" fill="url(#dusk)"/><g class="beam" fill="#ffb765" opacity=".13">${times(14, i => `<path d="M800 330L760-900H840z" transform="rotate(${i * 25.7} 800 330)"/>`)}</g><g class="drift" fill="#7a2016" opacity=".6"><path d="M60-40h360c0-26-34-38-68-30-22-40-100-40-120 0-46-16-100 0-172 30zM980-80h420c-20-30-70-34-110-18-34-34-100-28-120 6-50-14-110-6-190 12z"/></g><circle cx="800" cy="330" r="235" fill="#ff8a3d"/><circle cx="800" cy="330" r="172" fill="#ffb765"/>
 <g fill="#e0602a" opacity=".7"><path d="M120 120h330c0-22-30-34-60-26-20-34-90-34-108 0-40-14-90 0-162 26zM1130 90h300c-20-26-60-28-90-14-30-26-80-22-96 4-40-10-80-4-114 10z"/></g>
 <path d="M0 470L170 330 300 420 470 300 640 450 800 380 960 450 1130 290 1290 420 1440 320 1600 460V700H0z" fill="#8f2512"/>
 ${castle(0, 1, '#d9cfc9', '#9c8d88', '#ff5a1f')}<g id="keep">${castle(1600, -1, '#5b4a50', '#3b2d33', '#ffffff')}</g>
 <path d="M560 590C660 580 690 470 740 462H860C910 470 940 580 1040 590z" fill="#54150f"/><path d="M800 462h60c50 8 80 118 180 128H800z" fill="#3d0d0b"/>
 <path d="M752 462V330l22 22 26-46 26 46 22-22v132z" fill="#ffd27a"/><path d="M770 462V372h60v90z" fill="#c93400"/><path d="M740 408h18v54h-18zM842 408h18v54h-18zM752 440h96v22h-96z" fill="#e59a35"/>
 <g class="crown"><path d="M750 262l-12-74 34 32 28-52 28 52 34-32-12 74z" fill="#fff"/><path d="M750 262h100v14H750z" fill="#ffd27a"/><circle cx="800" cy="160" r="8" fill="#ffd27a"/><circle cx="736" cy="182" r="7" fill="#ffd27a"/><circle cx="864" cy="182" r="7" fill="#ffd27a"/></g>
-<path d="M0 572C300 548 560 590 800 588S1300 548 1600 572V700H0z" fill="#26090a"/>
+<path d="M0 572C300 548 560 590 800 588S1300 548 1600 572V840H0z" fill="#26090a"/><path d="M0 720C260 690 520 742 800 716S1340 694 1600 726V840H0z" fill="#180506"/><g fill="#120304">${times(26, i => `<path d="M${i * 64 - 10} ${742 + i * 37 % 40}l9-34 6 30 12-24 2 30z"/>`)}</g>
 <g class="march">${times(10, i => troop(250 + (i % 5) * 78 + (i > 4 ? 36 : 0), i > 4 ? 628 : 572, 1, '#ff5a1f', i * .13))}</g>
 <g class="march r">${times(10, i => troop(1350 - (i % 5) * 78 - (i > 4 ? 36 : 0), i > 4 ? 628 : 572, -1, '#f2e9e4', i * .17))}</g><g fill="#ffc27a">${times(18, i => `<circle class="ember" style="animation-delay:-${i * .83 % 5}s" cx="${i * 211 % 1600}" cy="${600 + i * 23 % 70}" r="${2 + i % 3}"/>`)}</g><g id="shots"></g>
 <g transform="translate(1000 60)" font-family="Archivo,Arial" font-weight="800" font-size="24" fill="#fff"><text id="hpt" x="110" y="-12" text-anchor="middle">Enemy keep</text><path d="M8 0H224L216 20H0z" fill="#1a0a0c"/><path id="hp" d="M8 0H224L216 20H0z" fill="#ff5a1f"/></g></svg>`;
@@ -94,13 +94,13 @@ ${castle(0, 1, '#d9cfc9', '#9c8d88', '#ff5a1f')}<g id="keep">${castle(1600, -1, 
 /* Evershine: the crossing */
 const ferry = `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A ferry crossing from the pier at Padre Burgos to Limasawa Island">
 <defs><linearGradient id="day" x2="0" y2="1"><stop stop-color="#36a7dd"/><stop offset="1" stop-color="#c8f0ef"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#1fa3ab"/><stop offset="1" stop-color="#075561"/></linearGradient></defs>
-<rect width="800" height="500" fill="url(#day)"/><circle cx="250" cy="110" r="46" fill="#fff6d8"/>
+<rect width="800" height="500" fill="url(#day)"/><g class="beam" style="transform-origin:250px 110px" fill="#fff6d8" opacity=".22">${times(12, i => `<path d="M250 110L238-90H262z" transform="rotate(${i * 30} 250 110)"/>`)}</g><circle cx="250" cy="110" r="46" fill="#fff6d8"/>
 <g fill="#fff" class="bob"><path d="M430 104h170c0-20-26-30-46-20-16-30-66-28-76 4-22-8-44 0-48 16zM60 176h120c-4-18-26-22-40-12-14-20-46-16-50 4-14-4-26 0-30 8z"/></g>
 <path d="M0 262C90 226 180 230 260 262z" fill="#7cc3c4"/><rect y="260" width="800" height="240" fill="url(#sea)"/>
 <path d="M470 266C510 214 560 172 620 168S720 130 800 122V266z" fill="#1d7c55"/><path d="M640 266C680 210 730 190 800 176V266z" fill="#125a3f"/><path d="M440 268C520 254 640 258 800 252v26C660 284 520 284 440 268z" fill="#f7e1ae"/>
 ${palm(560, 262, .82, '#0c4631')}${palm(610, 262, 1.1, '#0c4631')}${palm(730, 258, 1.3, '#0a3a29')}
 <g fill="#bdf1ec" opacity=".55">${times(16, i => `<rect x="${(i * 137) % 760}" y="${300 + i * 12}" width="${36 + (i * 17) % 60}" height="3" rx="1.5"/>`)}</g>
-<path d="M0 316h132v16H0z" fill="#7a4a2b"/><path d="M16 332h12v80H16zM66 332h12v70H66zM112 332h12v60h-12z" fill="#553019"/>
+${[[290, '#2fb6ba', 0], [372, '#138a95', 1]].map(([y, c, k]) => `<path class="swell${k ? ' two' : ''}" d="M-160 ${y}${'q40-16 80 0t80 0'.repeat(7)}V500H-160z" fill="${c}" opacity=".45"/>`).join('')}<g class="gulls" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M330 150q10-12 20 0q10-12 20 0"/><path d="M392 122q8-10 16 0q8-10 16 0"/><path d="M372 184q7-9 14 0q7-9 14 0"/></g><path d="M0 316h132v16H0z" fill="#7a4a2b"/><path d="M16 332h12v80H16zM66 332h12v70H66zM112 332h12v60h-12z" fill="#553019"/>
 <g class="boat"><g class="bob">${boat(300, 350, 1.05, '#0b5d58', '#ffffff', '#1b98a0')}</g></g>
 <g font-family="Archivo,Arial" font-weight="750" font-size="21"><rect x="24" y="436" width="172" height="42" rx="8" fill="#fff"/><text x="42" y="464" fill="#075561">Padre Burgos</text><rect x="642" y="436" width="134" height="42" rx="8" fill="#fff"/><text x="660" y="464" fill="#075561">Limasawa</text></g><path d="M212 457H620" stroke="#fff" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round"/></svg>`;
 
@@ -141,10 +141,54 @@ $('#quad').innerHTML = [
 /* ---------- project list, and the dialog that holds the playable demos ---------- */
 $('#wlist').innerHTML = WORKS.map((o, i) => `<article class="${i ? '' : 'on'}"><img src="${SHOTS[o.shot]}" alt="${o.t} screenshot" loading="lazy"><h3>${o.t}</h3><small>${o.k}</small><p>${o.p}</p><div class="row"><a class="btn orange" href="${o.url}" target="_blank" rel="noopener"><span>${o.link}</span></a><button class="btn line" type="button" data-demo="${i}"><span>Play the demo</span></button></div></article>`).join('');
 $('#wtabs').innerHTML = WORKS.map(o => `<button type="button" aria-label="${o.t}"><span>${o.t.split(' ')[0]}</span></button>`).join('');
-const play = $('#play');
-const openDemo = i => { play.querySelector('.lead').hidden = i > 0; $('#quad').hidden = !i; [...$('#quad').children].forEach((a, k) => { a.hidden = k !== i - 1; }); play.showModal(); }; window.openDemo = openDemo;
+/* ---------- the console: every demo is a cartridge ---------- */
+const play = $('#play'), deck = $('#deck'), view = $('#view'), lead = play.querySelector('.lead'), quad = $('#quad');
+$('#caps').append(...[lead, ...quad.children].map(a => a.querySelector('.cap'))); const caps = [...$('#caps').children];
+play.querySelector('.p-bits').innerHTML = times(16, i => `<i style="--x:${i * 61 % 100}%;--y:${i * 37 % 100}%;--s:${14 + i * 13 % 26}px;--d:-${i * 1.7}s"></i>`);
+const CART = [['#ff7a2e', 'Fire a volley'], ['#35b4ff', 'Set sail'], ['#1fd0c0', 'Collect a bill'], ['#ffc247', 'Park or go'], ['#c49bff', 'Flip a result']]; let cur = -1, swapping = 0;
+const showDemo = i => { cur = i; parts = []; runFx.x = undefined; lead.hidden = i > 0; quad.hidden = !i; [...quad.children].forEach((a, k) => { a.hidden = k !== i - 1; }); caps.forEach((c, k) => { c.hidden = k !== i; }); play.style.setProperty('--pc', CART[i][0]); $('#cart').lastElementChild.textContent = WORKS[i].t; $('#d-act').lastElementChild.textContent = CART[i][1]; };
+const boot = () => { if (reduce) return; $('#boot').animate([{ opacity: 1, clipPath: 'inset(49.5% 50% 49.5% 50%)' }, { opacity: 1, clipPath: 'inset(49.5% 0 49.5% 0)', offset: .16 }, { opacity: 1, clipPath: 'inset(0)', offset: .34 }, { opacity: 1, clipPath: 'inset(0)', offset: .72 }, { opacity: 0, clipPath: 'inset(0)' }], { duration: 1050, easing: 'ease-out' }); };
+const plug = delay => { if (reduce) return; $('#cart').animate([{ transform: 'translateY(-46vh) rotate(-9deg)' }, { transform: 'translateY(-30px) rotate(2deg)', offset: .55, easing: 'cubic-bezier(.6,0,1,.6)' }, { transform: 'none', offset: .74 }, { transform: 'translateY(-7px)', offset: .86 }, { transform: 'none' }], { duration: 640, delay, fill: 'backwards', easing: 'cubic-bezier(.2,.7,.4,1)' }); deck.animate([{ translate: '0 0' }, { translate: '0 9px' }, { translate: '0 0' }], { duration: 240, delay: delay + 470 }); };
+const openDemo = i => { showDemo(i); play.showModal(); play.scrollTop = 0; sizeFx(); if (!reduce) deck.animate([{ transform: 'perspective(1500px) translateY(-100vh) rotateX(-45deg) rotateZ(7deg)' }, { transform: 'perspective(1500px)' }], { duration: 900, easing: 'cubic-bezier(.16,1,.3,1)' }); plug(420); boot(); }; window.openDemo = openDemo;
+const swap = d => { if (swapping) return; const i = (cur + d + WORKS.length) % WORKS.length; if (reduce) return showDemo(i); swapping = 1; $('#cart').animate([{ transform: 'none' }, { transform: 'translateY(12px)', offset: .2 }, { transform: 'translateY(-50vh) rotate(14deg)' }], { duration: 380, easing: 'cubic-bezier(.5,0,.7,.4)' }).onfinish = () => { swapping = 0; showDemo(i); plug(0); boot(); caps[i].animate([{ opacity: 0, transform: `translateX(${d * 60}px)` }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.16,1,.3,1)' }); }; };
 $('#wlist').addEventListener('click', e => { const b = e.target.closest('[data-demo]'); if (b) openDemo(+b.dataset.demo); });
 play.addEventListener('click', e => { if (e.target === play || e.target.closest('.shut')) play.close(); });
+$('#d-prev').addEventListener('click', () => swap(-1)); $('#d-next').addEventListener('click', () => swap(1));
+play.addEventListener('keydown', e => { if (e.key === 'ArrowRight') swap(1); if (e.key === 'ArrowLeft') swap(-1); });
+/* the big button plays a move for you, by tapping something on the screen */
+$('#d-act').addEventListener('click', () => {
+  const any = q => { const a = [...view.querySelectorAll(q)]; return a[Math.random() * a.length | 0]; }, houses = [...quad.children[1].querySelectorAll('.tap')], owed = houses.filter(t => t.querySelector('.pin').getAttribute('fill') !== '#148a5b');
+  const t = [() => $('#keep'), () => quad.children[0].querySelector('svg'), () => owed[0] || houses[Math.random() * houses.length | 0], () => any('.slot'), () => { const a = [...$('#league').querySelectorAll('.tap')].filter(t => win[t.dataset.m] !== +t.dataset.k); return a[Math.random() * a.length | 0]; }][cur](), r = t.getBoundingClientRect();
+  t.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height * (cur === 1 ? .72 : .5) }));
+});
+/* sparks, smoke, coins and shouts, drawn on glass over whichever demo is playing */
+const pfx = $('#pfx'), G = pfx.getContext('2d'); let FW = 0, FH = 0, parts = [], fxOn = false, fxT = 0;
+const sizeFx = () => { const d = Math.min(devicePixelRatio, 1.5); FW = pfx.clientWidth; FH = pfx.clientHeight; pfx.width = FW * d; pfx.height = FH * d; G.setTransform(d, 0, 0, d, 0, 0); if (!fxOn && !reduce) { fxOn = true; fxT = performance.now(); requestAnimationFrame(runFx); } }; new ResizeObserver(() => play.open && sizeFx()).observe(pfx);
+const local = (x, y) => { const r = pfx.getBoundingClientRect(); return [(x - r.x) / r.width * FW, (y - r.y) / r.height * FH]; }, R = n => (Math.random() - .5) * n;
+const pop = (x, y, n, cols, v = 300, o = {}) => { if (reduce) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, k = v * (.25 + Math.random() * .75); parts.push({ x, y, vx: Math.cos(a) * k, vy: Math.sin(a) * k - v * .35, g: 620, l: 1, d: 1.1 + Math.random() * .7, s: 4 + Math.random() * 6, r: R(6), w: R(14), c: cols[i % cols.length], k: 'bit', ...o }); } };
+const ring = (x, y, c, s = 90) => reduce || parts.push({ x, y, l: 1, d: 2.2, s, c, k: 'ring' }), shout = (x, y, t, c) => reduce || parts.push({ x: Math.min(FW - 80, Math.max(80, x)), y: Math.max(60, y), vx: 0, vy: -70, g: 60, l: 1, d: .85, t, c, k: 'say' });
+const puff = (x, y, c, s, vx = R(30), vy = -40 - Math.random() * 50) => reduce || parts.push({ x, y, vx, vy, g: 0, l: 1, d: .7, s, c, k: 'puff' }), party = () => { for (const x of [.08, .5, .92]) pop(FW * x, FH * .95, 34, ['#ff5a1f', '#ffc247', '#fff', '#35b4ff', '#1fd0c0'], 780, { d: .55 }); };
+const quake = () => reduce || view.animate([0, 1, 2, 3, 4, 5].map(i => ({ transform: i === 5 ? 'none' : `translate(${R(16 - i * 2)}px,${R(14 - i * 2)}px) scale(1.02)` })), 340);
+const runFx = now => {
+  if (!play.open) { fxOn = false; parts = []; return; } const dt = Math.min(.04, (now - fxT) / 1000); fxT = now; G.clearRect(0, 0, FW, FH);
+  if (cur === 0 && window.keepHp < 6 && Math.random() < dt * (6 - window.keepHp) * 7) { const r = $('#keep').getBoundingClientRect(), [x, y] = local(r.x + r.width * (.3 + Math.random() * .5), r.y + r.height * (.3 + Math.random() * .3)); puff(x, y, Math.random() < .3 ? '#ff7a2e' : '#2a1414', 12 + Math.random() * 14); }
+  if (cur === 1) { const r = quad.children[0].querySelector('.boat').getBoundingClientRect(), v = (r.x - (runFx.x ?? r.x)) / (dt || 1); runFx.x = r.x; if (Math.abs(v) > 12 && Math.abs(v) < 900 && Math.random() < dt * 40) { const [x, y] = local(v > 0 ? r.x + r.width * .06 : r.right - r.width * .06, r.bottom - r.height * .06); puff(x, y, '#ffffff', 5 + Math.random() * 6, -v * .15 + R(16), -8 - Math.random() * 14); } }
+  for (let i = parts.length; i--;) { const p = parts[i]; p.l -= dt * p.d; if (p.l <= 0) { parts.splice(i, 1); continue; } if (p.vx !== undefined) { p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+    G.globalAlpha = Math.min(1, p.l * (p.k === 'puff' ? .75 : 2.5)); G.fillStyle = G.strokeStyle = p.c;
+    if (p.k === 'puff' && p.s > 7 && window.softPuff) window.softPuff(G, p.c, p.x, p.y, p.s * (4 - p.l * 2), Math.min(.8, p.l * 1.4)); else if (p.k === 'puff') { G.beginPath(); G.arc(p.x, p.y, p.s * (1.9 - p.l), 0, 7); G.fill(); }
+    if (p.k === 'ring') { const e = 1 - p.l ** 3; G.lineWidth = 12 * p.l; G.beginPath(); G.arc(p.x, p.y, p.s * e, 0, 7); G.stroke(); }
+    if (p.k === 'bit') { G.save(); G.translate(p.x, p.y); G.rotate(p.r += p.w * dt); G.transform(1, 0, -.36, 1, 0, 0); G.fillRect(-p.s, -p.s * .5, p.s * 2, p.s); G.restore(); }
+    if (p.k === 'coin') { G.save(); G.translate(p.x, p.y); p.r += dt * 11; G.scale(Math.abs(Math.cos(p.r)) * .9 + .1, 1); G.beginPath(); G.arc(0, 0, 11, 0, 7); G.fill(); G.strokeStyle = '#c67a00'; G.lineWidth = 2.5; G.stroke(); G.fillStyle = '#8a5200'; G.font = '800 14px Archivo,Arial'; G.textAlign = 'center'; G.textBaseline = 'middle'; G.fillText('₱', 0, 1); G.restore(); }
+    if (p.k === 'say') { const z = Math.min(1, (1 - p.l) * 9), b = z * (1 + .35 * Math.sin(Math.min(1, (1 - p.l) * 5) * 3.14)); G.save(); G.translate(p.x, p.y); G.rotate(-.07); G.scale(b, b); G.font = `850 ${Math.max(26, FW * .045)}px Archivo,Arial`; G.textAlign = 'center'; G.lineJoin = 'round'; G.lineWidth = 12; G.strokeStyle = '#0b0a0a'; G.strokeText(p.t, 0, 0); G.fillText(p.t, 0, 0); G.restore(); } }
+  G.globalAlpha = 1; requestAnimationFrame(runFx);
+};
+view.addEventListener('click', e => {
+  const [x, y] = local(e.clientX, e.clientY), t = e.target.closest('.tap');
+  if (cur === 1) { pop(x, y, 14, ['#ffffff', '#bdf1ec', '#7fe0e0'], 230); ring(x, y, '#ffffff', 80); }
+  if (cur === 2 && t) { const paid = bills[+t.dataset.i] === 'paid'; if (paid) { pop(x, y, 9, ['#ffc93c'], 330, { k: 'coin', d: 1 }); shout(x, y - 30, 'Paid!', '#5dffb0'); } else { pop(x, y, 8, ['#d4351c', '#ff8a6a'], 200); shout(x, y - 30, 'Unpaid', '#ff9a86'); } if (bills.every(b => b === 'paid')) { party(); say(1, 'Every house has paid. Tap a house to change it.'); } }
+  if (cur === 3 && t) { const f = t.classList.contains('free'); for (let i = 0; i < 9; i++) puff(x + R(40), y + R(50), '#dfe8e4', 8 + Math.random() * 9); shout(x, y - 20, f ? 'Slot free' : 'Parked!', f ? '#5dffb0' : '#ffc247'); }
+  if (cur === 4 && t) { pop(x, y, 18, ['#ff5a1f', '#ffc247', '#fff'], 320); ring(x, y, '#ff5a1f', 110); if (+t.dataset.m === 6) { party(); shout(FW * .81, FH * .34, 'Champion!', '#ffc247'); } }
+});
 
 /* ---------- playable demos: they run on their own until someone taps ---------- */
 const demo = (i, act, auto) => {
@@ -158,7 +202,7 @@ const demo = (i, act, auto) => {
 };
 /* Thronefall: tap to fire a volley at the enemy keep */
 {
-  const el = $('#s-throne'), shots = $('#shots'), keep = $('#keep'), NS = 'http://www.w3.org/2000/svg'; let hp = 6, seen = false, busy = false;
+  const el = $('#s-throne'), shots = $('#shots'), keep = $('#keep'), NS = 'http://www.w3.org/2000/svg'; let hp = window.keepHp = 6, seen = false, busy = false;
   const mk = (d, fill) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', fill); shots.append(p); return p; };
   const fling = (x0, y0, x1, y1, top, ms, fire, done) => {
     if (reduce) return done?.();
@@ -173,12 +217,13 @@ const demo = (i, act, auto) => {
   };
   const paintHp = () => { $('#hp').setAttribute('transform', `scale(${Math.max(hp / 6, .001)} 1)`); };
   const flags = [...keep.querySelectorAll('[fill="#ffffff"]')];
-  el.addEventListener('click', () => {
-    if (busy) return;
-    if (hp <= 0) { hp = 6; flags.forEach(f => f.setAttribute('fill', '#ffffff')); $('#hpt').textContent = 'Enemy keep'; paintHp(); $('#siege').textContent = 'The keep is rebuilt. Fire again.'; return; }
+  const place = (x, y) => { const r = el.firstElementChild.getBoundingClientRect(); return local(r.x + x / 1600 * r.width, r.y + (y + 170) / 1000 * r.height); };
+  el.addEventListener('click', e => {
+    if (busy) return; const r = el.firstElementChild.getBoundingClientRect(), tx = Math.min(1520, Math.max(1190, (e.clientX - r.x) / r.width * 1600)), ty = Math.min(520, Math.max(230, (e.clientY - r.y) / r.height * 1000 - 170));
+    if (hp <= 0) { hp = window.keepHp = 6; flags.forEach(f => f.setAttribute('fill', '#ffffff')); $('#hpt').textContent = 'Enemy keep'; paintHp(); $('#siege').textContent = 'The keep is rebuilt. Fire again.'; return; }
     busy = true;
-    for (let i = 0; i < 6; i++) fling(300 + i * 62, 540, 1210 + i * 46, 320 + (i * 57 % 150), 240 + i * 22, 760 + i * 60, i % 2, i === 5 ? () => {
-      hp--; busy = false; paintHp(); keep.classList.remove('hit'); void keep.getBoundingClientRect(); keep.classList.add('hit');
+    for (let i = 0; i < 6; i++) fling(300 + i * 62, 540, tx + (i - 2.5) * 30, ty + (i * 57 % 110) - 55, 240 + i * 22, 760 + i * 60, i % 2, i === 5 ? () => {
+      hp--; window.keepHp = hp; busy = false; { const [x, y] = place(tx, ty); ring(x, y, '#ffd27a', FW * .2); ring(x, y, '#ff5a1f', FW * .13); pop(x, y, 30, ['#ff5a1f', '#ffd27a', '#d9cfc9', '#5b4a50'], 460); for (let q = 0; q < 12; q++) puff(x + R(60), y + R(60), q % 3 ? '#3a1a16' : '#ff9a3c', 16 + Math.random() * 18, R(160), R(120)); shout(x - FW * .16, y + 6, hp ? 'Direct hit!' : 'Victory!', hp ? '#ffd27a' : '#fff'); quake(); if (!hp) party(); } paintHp(); keep.classList.remove('hit'); void keep.getBoundingClientRect(); keep.classList.add('hit');
       if (hp) $('#siege').textContent = `Direct hit. ${hp} more ${hp === 1 ? 'volley' : 'volleys'} to take the keep.`;
       else { flags.forEach(f => f.setAttribute('fill', '#ff5a1f')); $('#hpt').textContent = 'Keep captured'; $('#siege').textContent = 'The throne is yours. Tap to play again.'; for (let j = 0; j < 14; j++) fling(1290, 420, 700 + j * 62, 640, 330 + j * 9, 1100 + j * 40, j % 2); }
     } : null);
@@ -401,10 +446,7 @@ if (!reduce) {
   /* buttons lean toward the pointer, demo scenes tilt */
   if (matchMedia('(hover: hover)').matches) {
     document.addEventListener('pointermove', e => { const b = e.target.closest?.('.btn'); if (b) { const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.x - r.width / 2) * .16}px ${(e.clientY - r.y - r.height / 2) * .28}px`; b.onpointerleave = () => { b.style.translate = ''; }; } }, { passive: true });
-    document.querySelectorAll('.quad .scene').forEach(s => {
-      s.addEventListener('pointermove', e => { const r = s.getBoundingClientRect(), v = s.firstElementChild.style; v.setProperty('--ry', ((e.clientX - r.x) / r.width - .5) * 9 + 'deg'); v.setProperty('--rx', (.5 - (e.clientY - r.y) / r.height) * 7 + 'deg'); v.setProperty('--z', 1.07); });
-      s.addEventListener('pointerleave', () => s.firstElementChild.removeAttribute('style'));
-    });
+    play.addEventListener('pointermove', e => { deck.style.setProperty('--ry', (e.clientX / innerWidth - .5) * 9 + 'deg'); deck.style.setProperty('--rx', (.5 - e.clientY / innerHeight) * 7 + 'deg'); }, { passive: true });
   }
 }
 /* the ticker leans with your scroll speed */
