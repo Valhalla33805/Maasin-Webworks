@@ -50,9 +50,63 @@ const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 
 /* ---------- navigation ---------- */
 const nav = $('#nav'), menu = $('#menu');
-const setMenu = on => { nav.classList.toggle('on', on); menu.setAttribute('aria-expanded', on); menu.textContent = on ? 'Close' : 'Menu'; };
+const page = [$('#main'), $('footer')], wide = matchMedia('(min-width:1101px)');
+const setMenu = on => { nav.classList.toggle('on', on); menu.setAttribute('aria-expanded', on); menu.lastElementChild.textContent = on ? 'Close' : 'Menu'; page.forEach(e => { e.inert = on; }); };
+wide.addEventListener('change', () => setMenu(false)); addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('on')) { setMenu(false); menu.focus(); } });
 menu.addEventListener('click', () => setMenu(!nav.classList.contains('on')));
 nav.addEventListener('click', e => e.target.closest('a') && setMenu(false));
+
+/* ---------- header: a picture for every link, a highlight that follows you, a rocket on the progress line ---------- */
+{
+  const top = $('header'), peek = $('#peek'), links = [...nav.querySelectorAll('a:not(.btn)')];
+  const helm = (x, y, s, c, d) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><g class="bob" style="--d:' + d + 's"><path d="M-46 74Q-46 30 0 30t46 44z" fill="#efe5de"/><path d="M-20 40h40v10h-40z" fill="' + c + '"/><circle r="38" fill="#fff"/><path d="M-41-9h9v24h-9zM32-9h9v24h-9z" fill="' + c + '"/><rect x="-27" y="-22" width="54" height="42" rx="20" fill="#1b1716"/><path d="M-19-2Q-17-15-4-16" fill="none" stroke="#ffb27a" stroke-width="5" stroke-linecap="round"/></g></g>';
+  const SCENE = {
+    work: ['Projects you can open and play', '<path fill="#c93400" d="M0 0h280v150H0z"/><circle cx="196" cy="62" r="78" fill="#ff5a1f"/><circle cx="196" cy="62" r="46" fill="#ffb45e"/><g class="bob" style="--d:-.8s"><g transform="skewX(-12)"><rect x="150" y="26" width="118" height="78" rx="7" fill="#0f3d3a"/><path d="M150 44h118" stroke="#1fd0c0" stroke-width="3"/><path d="M162 92V74h14v18zM184 92V60h14v32zM206 92V68h14v24zM228 92V52h14v40z" fill="#1fd0c0"/></g></g><g class="bob"><g transform="skewX(-12)"><rect x="58" y="44" width="136" height="88" rx="8" fill="#0b0a0a"/><rect x="58" y="44" width="136" height="17" rx="8" fill="#fff"/><circle cx="69" cy="52.500" r="3" fill="#ff5a1f"/><circle cx="79" cy="52.500" r="3" fill="#ffc247"/><path d="M66 124V92h8v7h8v-7h8v7h8v-7h8v32zM146 124V84h8v7h8v-7h8v7h8v-7h8v40z" fill="#ff8a4c"/><path class="hop" d="M96 88Q126 58 150 84" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 7"/></g></g>'],
+    build: ['See your business as a website', '<path fill="#ffc247" d="M0 0h280v150H0z"/><path d="M0 104 280 40v110H0z" fill="#ff8a3c"/><g transform="skewX(-10)"><rect x="82" y="22" width="156" height="108" rx="9" fill="#0b0a0a"/><rect x="88" y="42" width="144" height="82" rx="4" fill="#fff6ee"/><circle cx="96" cy="32" r="3" fill="#ff5a1f"/><circle cx="106" cy="32" r="3" fill="#ffc247"/><rect class="grow" x="96" y="50" width="76" height="13" rx="3" fill="#ff5a1f"/><rect class="grow" style="--d:.25s" x="96" y="69" width="54" height="7" rx="3" fill="#cbb8ac"/><rect class="grow" style="--d:.4s" x="96" y="81" width="60" height="7" rx="3" fill="#cbb8ac"/><rect class="grow" style="--d:.55s" x="96" y="98" width="40" height="17" rx="4" fill="#0b0a0a"/><rect class="grow" style="--d:.7s" x="178" y="50" width="46" height="66" rx="4" fill="#1fd0c0"/></g><path class="hop" d="M150 92l5 36 9-11 14-1z" fill="#0b0a0a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>'],
+    services: ['What we build, layer by layer', '<path fill="#0f3d3a" d="M0 0h280v150H0z"/><circle cx="140" cy="76" r="92" fill="#14605a"/><g class="bob" style="--d:-1.600s"><path d="M140 82 222 110 140 138 58 110z" fill="#fff6ee"/></g><g class="bob" style="--d:-1.100s"><path d="M140 58 222 86 140 114 58 86z" fill="#ffc247"/></g><g class="bob" style="--d:-.6s"><path d="M140 34 222 62 140 90 58 62z" fill="#1fd0c0"/></g><g class="bob"><path d="M140 8 222 36 140 64 58 36z" fill="#ff5a1f"/><path d="M106 36l34-12 34 12-34 12z" fill="#fff"/></g>'],
+    crew: ['Meet the six of us', '<path fill="#2a1024" d="M0 0h280v150H0z"/><circle cx="140" cy="86" r="92" fill="#ff5a1f"/><circle cx="140" cy="86" r="66" fill="#ffb45e"/><path fill="#fff" d="M22 26h4v4h-4zM250 20h5v5h-5zM44 68h3v3h-3zM238 62h3v3h-3zM84 14h3v3h-3z"/>' + helm(64, 98, .8, '#1fd0c0', -.7) + helm(216, 98, .8, '#ffc247', -1.3) + helm(140, 82, 1.08, '#c93400', 0)],
+    process: ['From first chat to launch day', '<path fill="#5a1c3a" d="M0 0h280v150H0z"/><path d="M0 122Q70 84 140 112T280 88v62H0z" fill="#ff5a1f"/><path d="M0 138Q90 108 170 130t110-14v34H0z" fill="#c93400"/><path class="dash" d="M20 118C70 60 96 140 142 92S196 52 234 40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/><g fill="#ffc247" stroke="#0b0a0a" stroke-width="3"><circle cx="24" cy="114" r="9"/><circle cx="92" cy="102" r="9"/><circle cx="150" cy="86" r="9"/></g><g class="hop"><path d="M222 58Q218 26 240 10q22 16 18 48z" fill="#fff"/><path d="M228 24 240 10l12 14z" fill="#ff5a1f"/><circle cx="240" cy="38" r="7" fill="#1b1716"/><path d="M222 46l-10 18 12-4zM258 46l10 18-12-4z" fill="#ffc247"/><path d="M233 60h14l-7 20z" fill="#ffc247"/></g>'],
+    faq: ['Straight answers, before you ask', '<path fill="#1fd0c0" d="M0 0h280v150H0z"/><path d="M140 75 0 20V0h40zM140 75 110 0h60zM140 75 240 0h40v20zM140 75 280 60v40zM140 75 280 140v10h-50zM140 75 170 150h-60zM140 75 50 150H0v-10zM140 75 0 100V60z" fill="#63e2d6"/><g class="bob"><path d="M52 28h92l-8 58H92l-22 24 4-24H44z" fill="#fff" stroke="#0b0a0a" stroke-width="5" stroke-linejoin="round"/><path d="M84 48q2-10 14-10 13 0 11 11-2 7-10 9l-1 6M96 73v1" fill="none" stroke="#ff5a1f" stroke-width="8" stroke-linecap="round"/></g><g class="bob" style="--d:-1.200s"><path d="M148 58h88l-8 50h-8l4 24-24-24h-60z" fill="#ff5a1f" stroke="#0b0a0a" stroke-width="5" stroke-linejoin="round"/><path d="M168 84l14 13 30-26" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>']
+  };
+  const draw = k => '<svg viewBox="0 0 280 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + SCENE[k][1] + '</svg>', ids = links.map(a => a.hash.slice(1));
+  links.forEach((a, i) => { const t = a.textContent; a.innerHTML = '<i class="th">' + draw(ids[i]) + '</i><span class="roll"><span data-t="' + t + '">' + t + '</span></span>'; a.style.setProperty('--n', i); });
+  peek.innerHTML = '<div class="film">' + ids.map(k => '<div>' + draw(k) + '<p>' + SCENE[k][0] + '</p></div>').join('') + '</div>';
+  const film = peek.firstChild, pill = document.createElement('i'); pill.id = 'pill'; pill.setAttribute('aria-hidden', 'true'); nav.prepend(pill);
+  const name = $('.brand b'); { let n = 0; name.innerHTML = name.textContent.split(' ').map(w => '<i>' + [...w].map(c => '<span style="--n:' + n++ + '">' + c + '</span>').join('') + '</i>').join(' '); }
+
+  /* the highlight sits on the section you are reading and slides to the link you point at */
+  let here = -1, over = -1, timer = 0;
+  const place = () => {
+    const i = over < 0 ? here : over, a = links[i]; links.forEach((l, j) => l.classList.toggle('lit', j === i)); pill.classList.toggle('on', !!a);
+    if (a && wide.matches) { if (!pill.dataset.x) pill.style.transition = 'opacity .2s'; pill.style.width = a.offsetWidth + 'px'; pill.style.transform = 'translateX(' + a.offsetLeft + 'px) skewX(-20deg)'; if (!pill.dataset.x) { pill.offsetWidth; pill.style.transition = ''; pill.dataset.x = 1; } }
+  };
+  const show = i => {
+    if (!wide.matches) return; const a = links[i].getBoundingClientRect(), w = peek.offsetWidth, x = Math.max(12, Math.min(innerWidth - w - 24, a.left + a.width / 2 - w / 2)), first = !peek.classList.contains('on');
+    if (first) { peek.style.transition = film.style.transition = 'none'; } peek.style.setProperty('--x', x + 'px'); film.style.transform = 'translateX(' + -i * 100 / ids.length + '%)'; if (first) { peek.offsetWidth; peek.style.transition = film.style.transition = ''; }
+    peek.classList.add('on'); [...film.children].forEach((f, j) => f.classList.toggle('live', j === i));
+  };
+  const hide = () => { clearTimeout(timer); over = -1; peek.classList.remove('on'); place(); };
+  links.forEach((a, i) => {
+    a.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; over = i; place(); clearTimeout(timer); timer = setTimeout(show, peek.classList.contains('on') ? 0 : 140, i); });
+    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) { over = i; place(); show(i); } }); a.addEventListener('blur', hide); a.addEventListener('click', hide);
+  });
+  nav.addEventListener('pointerleave', hide); $('.cta').addEventListener('pointerenter', hide);
+  const OWN = { bay: 'services', bugs: 'process', find: 'faq' }; /* sections without a link light the one before them */
+  const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { here = ids.indexOf(OWN[e.target.id] || e.target.id); links.forEach((l, j) => j === here ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')); place(); } }), { rootMargin: '-45% 0px -54%' });
+  document.querySelectorAll('main > section[id]').forEach(x => spy.observe(x));
+  addEventListener('resize', place); document.fonts?.ready.then(place);
+
+  /* progress line: a stop for every section, and the rocket turns round when you scroll back up */
+  const bar = $('#bar'), fill = bar.querySelector('.fill'), ship = bar.querySelector(".craft"), dots = ids.concat('contact').map(k => { const d = document.createElement('i'); d.className = 'stop'; bar.insertBefore(d, ship); return [d, document.getElementById(k), 0]; });
+  let max = 1, len = 1, last = scrollY, rest = 0, due = false;
+  const size = () => { max = Math.max(1, document.documentElement.scrollHeight - innerHeight); len = bar.clientWidth; dots.forEach(d => { d[2] = Math.min(1, (d[1].getBoundingClientRect().top + scrollY) / max); d[0].style.left = d[2] * 100 + '%'; }); go(); };
+  const go = () => {
+    due = false; const y = scrollY, p = Math.min(1, Math.max(0, y / max)), v = y - last; last = y; top.classList.toggle('dock', y > 40);
+    fill.style.transform = 'scaleX(' + p + ')'; ship.style.transform = 'translateX(' + p * len + 'px)'; if (Math.abs(v) > 1) { ship.classList.toggle('back', v < 0); ship.classList.add('go'); clearTimeout(rest); rest = setTimeout(() => ship.classList.remove('go', 'back'), 260); }
+    dots.forEach(d => d[0].classList.toggle('past', p >= d[2] - .002));
+  };
+  addEventListener('scroll', () => { if (!due) { due = true; requestAnimationFrame(go); } }, { passive: true }); new ResizeObserver(size).observe(document.body); addEventListener('resize', size); size();
+}
 
 /* ---------- headline: each word rises out of its own line ---------- */
 if (!reduce) { const h = $('.hero h1'); h.setAttribute('aria-label', h.textContent); h.innerHTML = h.textContent.trim().split(/\s+/).map((w, i) => `<span class="m" aria-hidden="true"><i style="--i:${i}">${w}</i></span>`).join(' '); }
@@ -451,7 +505,6 @@ if (!reduce) {
 }
 /* the ticker leans with your scroll speed */
 if (!reduce) { let y = scrollY, v = 0; const tk = [...document.querySelectorAll('.tick')].map(t => t.parentNode), lean = () => { v += ((scrollY - y) - v) * .12; y = scrollY; tk.forEach(t => { t.style.setProperty('--lean', Math.max(-14, Math.min(14, v * .22)) + 'deg'); }); requestAnimationFrame(lean); }; requestAnimationFrame(lean); }
-const bar = $('#bar'); const prog = () => { bar.style.transform = `scaleX(${scrollY / (document.documentElement.scrollHeight - innerHeight)})`; }; addEventListener('scroll', prog, { passive: true }); prog();
 
 /* ---------- mini game: squash the bugs ---------- */
 {
