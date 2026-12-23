@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Maasin WebWorks</title>
-<meta name="claude:search" content="Studio website for Maasin WebWorks, a web design and development team in Maasin City, Philippines. A loading screen builds the 3D MW logo from copper blocks, then an eclipse lights up behind it over dark water with six astronauts on top; project screenshots stand on the same water at night. Also has playable demos, a bright orange services section where astronauts build a small 3D set for each service on a turntable above a week by week timeline, a homepage previewer where astronauts fly in a site for your business name, a launch pad with a hold-to-launch rocket into the enquiry form, WebWorks Bay (a scroll flight over a 3D town from dusk to sunrise with project buildings to enter), a 3D crew stage with a comic trick for each astronaut, a 3D globe that flies down to a pin on Maasin City, a team poster where 3D helmets fly off to reveal the real portraits, clickable member profiles with portraits and projects, a rocket launch that follows the scroll, a bug-squashing mini game, a comic question booth where an astronaut answers in a speech bubble, and an enquiry form shaped like a launch ticket with a rocket that flies further as you fill it in. Dark, cinematic, orange. Also: agency landing page, portfolio site.">
+<meta name="claude:search" content="Studio website for Maasin WebWorks, a web design and development team in Maasin City, Philippines. A loading screen builds the 3D MW logo from copper blocks, then an eclipse lights up behind it over dark water with six astronauts on top; project screenshots stand on the same water at night. Also has playable demos that run inside a handheld game console with cartridges, a rocket ride with a cockpit view for going back to the top, a bright orange services section where astronauts build a small 3D set for each service on a turntable above a week by week timeline, a homepage previewer where astronauts fly in a site for your business name, a launch pad with a hold-to-launch rocket into the enquiry form, WebWorks Bay (a scroll flight over a 3D town from dusk to sunrise with project buildings to enter), a 3D crew stage with a comic trick for each astronaut, a 3D globe that flies down to a pin on Maasin City, a team poster where 3D helmets fly off to reveal the real portraits, clickable member profiles with portraits and projects, a rocket launch that follows the scroll, a bug-squashing mini game, a comic question booth where an astronaut answers in a speech bubble, and an enquiry form shaped like a launch ticket with a rocket that flies further as you fill it in. Dark, cinematic, orange. Also: agency landing page, portfolio site.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Maasin WebWorks designs, builds and launches websites, online stores, web apps and games from Maasin City, Southern Leyte.">
 <meta name="theme-color" content="#0b0a0a">
@@ -242,11 +242,21 @@
   <button class="btn orange" id="m-shut" type="button" autofocus><span>Close</span></button>
 </dialog>
 
-<dialog id="play" aria-label="Playable demo"><button class="shut btn orange" type="button"><span>Close</span></button>
-  <article class="lead"><div class="scene" id="s-throne"></div><div class="cap"><div><h3>Thronefall</h3><small>Roblox game, live now</small></div><p class="try" id="siege" role="status">Tap the battlefield to fire a volley.</p></div></article>
-  <div class="quad" id="quad"></div>
+<dialog id="play" aria-label="Playable demo"><i class="p-rays" aria-hidden="true"></i><div class="p-bits" aria-hidden="true"></div><button class="shut btn orange" type="button"><span>Close</span></button>
+  <div class="deck" id="deck">
+    <div class="cart" id="cart" aria-hidden="true"><svg viewBox="0 0 948 558"><use href="#mw"/></svg><b></b></div>
+    <i class="bump" aria-hidden="true"></i><i class="bump r" aria-hidden="true"></i>
+    <div class="grip"><div class="dpad"><button type="button" id="d-prev" aria-label="Previous demo"><i></i></button><button type="button" id="d-next" aria-label="Next demo"><i></i></button></div><span class="holes" aria-hidden="true"></span></div>
+    <div class="glass"><div class="view" id="view">
+      <article class="lead"><div class="scene" id="s-throne"></div><div class="cap"><div><h3>Thronefall</h3><small>Roblox game, live now</small></div><p>Two empires, one throne. Rally your army and take the enemy keep.</p><p class="try" id="siege" role="status">Tap the battlefield to fire a volley.</p></div></article>
+      <div class="quad" id="quad"></div>
+      <canvas id="pfx" aria-hidden="true"></canvas><div class="boot" id="boot" aria-hidden="true"><svg viewBox="0 0 948 558"><use href="#mw"/></svg></div></div></div>
+    <div class="grip r"><button type="button" class="abtn" id="d-act"><i aria-hidden="true"></i><span></span></button><span class="holes" aria-hidden="true"></span></div>
+  </div>
+  <div class="caps" id="caps"></div>
 </dialog>
 
+<div id="lift" hidden aria-hidden="true"><canvas></canvas></div>
 <div id="fly" hidden aria-hidden="true"><canvas></canvas><p></p></div>
 
 <footer>
@@ -256,7 +266,7 @@
     <div class="links">
     <ul><li><a href="#work">Work</a></li><li><a href="#services">Services</a></li><li><a href="#crew">Crew</a></li><li><a href="#process">Process</a></li><li><a href="#faq">Questions</a></li></ul>
     <ul><li><a href="https://m.me/aljomar.gonzales.5" target="_blank" rel="noopener">Messenger</a></li><li><a href="mailto:admin@maasinwebworks.com">Email</a></li><li><a href="https://wa.me/639924965356" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://www.facebook.com/profile.php?id=61585268895172" target="_blank" rel="noopener">Facebook</a></li></ul></div>
-    <div class="base"><p>© 2026 Maasin WebWorks. Your professional web solutions.</p><a class="btn line" href="#top"><span>Back to top</span></a></div>
+    <div class="base"><p>© 2026 Maasin WebWorks. Your professional web solutions.</p><a class="btn line" href="#top" id="ride"><span>Ride to the top</span></a></div>
   </div>
 </footer>
 
@@ -264,6 +274,7 @@
 <script src="faces.js"></script>
 <script src="main.js"></script>
 <script src="builder.js"></script>
+<script src="lift.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="crew3d.js"></script>
 <script src="services.js"></script>
